@@ -2,17 +2,19 @@
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Horas Extras | Equipo Fin de Semana</title>
-    <!-- PWA: instalación en el celular -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ffffff">
-    <link rel="icon" type="image/png" href="icon-192.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Control de Horas Extras | Maqpack</title>
+
+    <!-- Configuración PWA para instalar como App en Android (Chrome) e iOS -->
+    <meta name="theme-color" content="#2b6199">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Horas Extras">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -182,6 +184,10 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-install-pwa" onclick="triggerInstallPWA()" type="button" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 transition border border-sky-500/45 text-xs font-bold text-sky-300 cursor-pointer" title="Instalar aplicación en el teléfono">
+                    <i class="ph-bold ph-device-mobile text-base"></i>
+                    <span>Instalar App</span>
+                </button>
                 <button id="btn-theme" onclick="toggleTheme()" type="button" aria-label="Cambiar entre modo día y noche" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
                     <i id="theme-icon" class="ph-bold ph-moon text-base"></i>
                     <span id="theme-label" class="hidden sm:inline">Noche</span>
@@ -396,8 +402,8 @@
                     <span>Horas Extras Normales</span>
                     <i class="ph-bold ph-sun text-base"></i>
                 </div>
-                <p id="stat-normal-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-amber-300">0.00 hrs</p>
-                <p id="stat-normal-hhmm" class="font-mono text-xs text-slate-400 mt-0.5">00:00 (Mismo Sábado / Hábil)</p>
+                <p id="stat-normal-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-amber-300">00:00 hrs</p>
+                <p id="stat-normal-hhmm" class="font-mono text-xs text-slate-400 mt-0.5">Mismo Sábado / Hábil</p>
             </div>
 
             <!-- KPI 2: Horas Extras Ordinarias -->
@@ -406,8 +412,8 @@
                     <span>Horas Extras Ordinarias</span>
                     <i class="ph-bold ph-moon-stars text-base"></i>
                 </div>
-                <p id="stat-ordinaria-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-purple-300">0.00 hrs</p>
-                <p id="stat-ordinaria-hhmm" class="font-mono text-xs text-purple-300/70 mt-0.5">00:00 (Sáb&rarr;Dom / Domingo)</p>
+                <p id="stat-ordinaria-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-purple-300">00:00 hrs</p>
+                <p id="stat-ordinaria-hhmm" class="font-mono text-xs text-purple-300/70 mt-0.5">Sáb&rarr;Dom / Domingo</p>
             </div>
 
             <!-- KPI 3: Total General Ciclo Abierto -->
@@ -416,7 +422,7 @@
                     <span>Total General Ciclo</span>
                     <i class="ph-bold ph-sigma text-base"></i>
                 </div>
-                <p id="stat-total-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400">0.00 hrs</p>
+                <p id="stat-total-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400">00:00 hrs</p>
                 <p id="stat-total-shifts" class="font-mono text-xs text-slate-400 mt-0.5">0 turnos abiertos</p>
             </div>
         </section>
@@ -538,20 +544,20 @@
                     </div>
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-amber-400 font-semibold">Horas Extras Normales:</span>
-                        <strong id="close-summary-normal" class="font-mono text-amber-300">0.00 hrs</strong>
+                        <strong id="close-summary-normal" class="font-mono text-amber-300">00:00 hrs</strong>
                     </div>
                     <div class="flex items-center justify-between text-xs">
                         <span class="text-purple-400 font-semibold">Horas Extras Ordinarias:</span>
-                        <strong id="close-summary-ordinaria" class="font-mono text-purple-300">0.00 hrs</strong>
+                        <strong id="close-summary-ordinaria" class="font-mono text-purple-300">00:00 hrs</strong>
                     </div>
                     <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-sm">
                         <span class="font-bold text-emerald-400">Total General a Cerrar:</span>
-                        <strong id="close-summary-total" class="font-mono text-base font-extrabold text-emerald-300">0.00 hrs</strong>
+                        <strong id="close-summary-total" class="font-mono text-base font-extrabold text-emerald-300">00:00 hrs</strong>
                     </div>
                 </div>
 
                 <p class="text-xs text-slate-400 leading-relaxed">
-                    Al confirmar, se archivarán únicamente los turnos abiertos de este trabajador en su pestaña <strong class="text-slate-200">Cierres Mensuales</strong>, sus contadores volverán a <strong class="text-slate-200">0.00 hrs</strong> y se enviará una fila resumen a su pestaña en Google Sheets.
+                    Al confirmar, se archivarán únicamente los turnos abiertos de este trabajador en su pestaña <strong class="text-slate-200">Cierres Mensuales</strong>, sus contadores volverán a <strong class="text-slate-200">00:00 hrs</strong> y se enviará una fila resumen a su pestaña en Google Sheets.
                 </p>
             </div>
 
@@ -624,7 +630,7 @@
                         <div>
                             <p class="font-bold text-amber-300">Este turno ya fue enviado a Google Sheets</p>
                             <p class="mt-0.5 text-amber-200/90">
-                                Al guardar los cambios, el turno se recalculará localmente y se reenviará a Google Sheets etiquetado como <strong>[EDITADO MANUALMENTE]</strong>. Recuerda revisar la planilla si necesitas eliminar la fila anterior duplicada.
+                                Al guardar los cambios, el turno se recalculará localmente y se reenviará a Google Sheets etiquetado como <strong>[EDITADO MANUALMENTE]</strong>.
                             </p>
                         </div>
                     </div>
@@ -693,14 +699,14 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
                             <span class="text-[10px] text-slate-400 block">Duración</span>
                             <strong id="manual-preview-hhmm" class="font-mono text-sm text-white">00:00</strong>
+                    <div id="manual-preview-details" class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                            <span class="text-[10px] text-slate-400 block">Tiempo del Turno (HH:MM)</span>
+                            <strong id="manual-preview-hhmm" class="font-mono text-base text-emerald-400">00:00 hrs</strong>
                         </div>
                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                            <span class="text-[10px] text-slate-400 block">Horas Decimales</span>
-                            <strong id="manual-preview-decimal" class="font-mono text-sm text-emerald-400">0.00 hrs</strong>
-                        </div>
-                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                            <span class="text-[10px] text-slate-400 block">Cruce Días</span>
-                            <strong id="manual-preview-days" class="text-xs text-slate-200">--</strong>
+                            <span class="text-[10px] text-slate-400 block">Cruce de Días</span>
+                            <strong id="manual-preview-days" class="text-sm text-slate-200">--</strong>
                         </div>
                     </div>
                 </div>
@@ -720,10 +726,9 @@
     </div>
 
     <!-- =====================================================================
-         LÓGICA JAVASCRIPT DE LA APLICACIÓN
+         LÓGICA JAVASCRIPT DE LA APLICACIÓN + PWA ANDROID
     ====================================================================== -->
     <script>
-        // Equipo de 5 trabajadores (cada nombre corresponde a su pestaña en Google Sheets)
         const WORKERS = [
             {
                 id: 'daniel-moreno',
@@ -757,7 +762,6 @@
             }
         ];
 
-        // Claves de almacenamiento en localStorage
         const STORAGE_KEYS = {
             ACTIVE_SHIFTS_MAP: 'overtime_active_shifts_v4',
             HISTORY: 'overtime_history_v4',
@@ -765,11 +769,8 @@
             WEBHOOK_URL: 'overtime_sheets_url_v1'
         };
 
-        // URL predeterminada de Google Apps Script vinculada a la planilla
         const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxvD1M3PTSUYRzLEtZMX3DwwGig3Rf16DtzQsoL9t0rpSqzh83wgFAtdOUJPLtJuYBy/exec';
-        const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Ccia_9W-pQrH-DANuomkeYjKyjKt3VDRJ_C3XEdjrVk/edit';
 
-        // Estado global de la aplicación
         let activeShiftsMap = {};
         let shiftHistory = [];
         let closedBatches = [];
@@ -778,9 +779,10 @@
         let currentHistoryFilter = 'open';
         let pendingDeleteId = null;
         let manualModalState = { mode: 'create', recordId: null };
+        let deferredInstallPrompt = null;
 
-        // Inicialización al cargar la página
         document.addEventListener('DOMContentLoaded', () => {
+            initPWAFeatures();
             loadStateFromStorage();
             updateClocksAndTimers();
             setInterval(updateClocksAndTimers, 1000);
@@ -788,6 +790,54 @@
             updateSyncIndicator();
             syncFromGoogleSheets(false);
         });
+
+        // =====================================================================
+        // SOPORTE PWA ANDROID (SERVICE WORKER + BOTÓN INSTALAR NATIVO)
+        // =====================================================================
+        function initPWAFeatures() {
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                    .then(reg => reg.update())
+                    .catch(err => console.warn('Service Worker no registrado:', err));
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) {
+                    installBtn.classList.remove('hidden');
+                    installBtn.classList.add('flex');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) {
+                    installBtn.classList.add('hidden');
+                    installBtn.classList.remove('flex');
+                }
+                showToast('Aplicación instalada correctamente en tu teléfono', 'success');
+            });
+        }
+
+        async function triggerInstallPWA() {
+            if (!deferredInstallPrompt) {
+                showToast('Abre el menú de Chrome (⋮) y selecciona "Instalar aplicación"', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) {
+                    installBtn.classList.add('hidden');
+                    installBtn.classList.remove('flex');
+                }
+            }
+        }
 
         // =====================================================================
         // GESTIÓN DE ESTADO LOCAL (localStorage)
@@ -959,11 +1009,9 @@
 
         // =====================================================================
         // REGLA DE NEGOCIO: HORA EXTRA NORMAL VS HORA EXTRA ORDINARIA
-        // - Mismo sábado (u otro día sin domingo): Hora Extra Normal
-        // - Domingo o cruce Sábado -> Domingo: Hora Extra Ordinaria
         // =====================================================================
         function classifyOvertimeBlock(startDate, endDate) {
-            const startDay = startDate.getDay(); // 0 = Domingo, 6 = Sábado
+            const startDay = startDate.getDay();
             const endDay = endDate.getDay();
             const isSundayInvolved = (startDay === 0) || (endDay === 0) || (startDay === 6 && endDay === 0);
 
@@ -1004,7 +1052,6 @@
             const isWeekend = now.getDay() === 0 || now.getDay() === 6;
             const dayLabel = now.getDay() === 0 ? 'DOMINGO (ORDINARIA)' : (now.getDay() === 6 ? 'SÁBADO (NORMAL)' : 'DÍA HÁBIL');
 
-            // Reloj en Home
             const homeDateEl = document.getElementById('home-live-date');
             const homeClockEl = document.getElementById('home-live-clock');
             const homeDayBadge = document.getElementById('home-day-badge');
@@ -1017,7 +1064,6 @@
                 }`;
             }
 
-            // Actualizar mini cronómetros en las tarjetas del Home
             WORKERS.forEach(w => {
                 const miniTimerEl = document.getElementById(`home-timer-${w.id}`);
                 const active = activeShiftsMap[w.id];
@@ -1027,7 +1073,6 @@
                 }
             });
 
-            // Reloj y cronómetro en vista individual
             if (selectedWorkerId) {
                 const liveDateEl = document.getElementById('live-date');
                 const liveClockEl = document.getElementById('live-clock');
@@ -1114,6 +1159,7 @@
             const endDate = new Date();
             const durationMs = Math.max(60000, endDate.getTime() - startDate.getTime());
             const totalHours = Number((durationMs / 3600000).toFixed(2));
+            const durationHM = formatDurationHM(durationMs);
             const classification = classifyOvertimeBlock(startDate, endDate);
             const noteInput = document.getElementById('shift-note').value.trim();
 
@@ -1126,7 +1172,7 @@
                 fechaSalida: formatDateYYYYMMDD(endDate),
                 horaSalida: endDate.toTimeString().split(' ')[0],
                 durationMs: durationMs,
-                duracionHHMM: formatDurationHM(durationMs),
+                duracionHHMM: durationHM,
                 tipoHora: classification.tipoHora,
                 horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
                 horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
@@ -1143,11 +1189,10 @@
             saveStateToStorage();
             renderApp();
 
-            showToast(`Salida registrada (${totalHours.toFixed(2)} hrs - ${classification.tipoHora})`, 'success');
+            showToast(`Salida registrada (${durationHM} hrs - ${classification.tipoHora})`, 'success');
             await sendRecordToGoogleSheets(record);
         }
 
-        // Enviar turno individual a Google Sheets
         async function sendRecordToGoogleSheets(record) {
             if (!webhookUrl) {
                 showToast('No hay URL de Google Sheets disponible.', 'warning');
@@ -1216,17 +1261,17 @@
                 return;
             }
 
-            const totalNormal = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0);
-            const totalOrdinaria = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0);
-            const totalGeneral = totalNormal + totalOrdinaria;
+            const normalMs = openRecords.reduce((acc, r) => acc + getRecordNormalMs(r), 0);
+            const ordinariaMs = openRecords.reduce((acc, r) => acc + getRecordOrdinariaMs(r), 0);
+            const totalMs = normalMs + ordinariaMs;
 
             document.getElementById('close-modal-title').textContent = `Corte Mensual — ${worker.name}`;
             document.getElementById('close-modal-subtitle').textContent = `Pestaña Google Sheets: ${worker.name}`;
             document.getElementById('close-period-label').value = getDefaultPeriodName();
             document.getElementById('close-summary-count').textContent = openRecords.length;
-            document.getElementById('close-summary-normal').textContent = `${totalNormal.toFixed(2)} hrs`;
-            document.getElementById('close-summary-ordinaria').textContent = `${totalOrdinaria.toFixed(2)} hrs`;
-            document.getElementById('close-summary-total').textContent = `${totalGeneral.toFixed(2)} hrs`;
+            document.getElementById('close-summary-normal').textContent = `${formatDurationHM(normalMs)} hrs`;
+            document.getElementById('close-summary-ordinaria').textContent = `${formatDurationHM(ordinariaMs)} hrs`;
+            document.getElementById('close-summary-total').textContent = `${formatDurationHM(totalMs)} hrs`;
 
             const modal = document.getElementById('close-cycle-modal');
             modal.classList.remove('hidden');
@@ -1250,10 +1295,14 @@
             }
 
             const periodLabel = document.getElementById('close-period-label').value.trim() || getDefaultPeriodName();
-            const totalNormal = Number(openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0).toFixed(2));
-            const totalOrdinaria = Number(openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0).toFixed(2));
+            const normalMs = openRecords.reduce((acc, r) => acc + getRecordNormalMs(r), 0);
+            const ordinariaMs = openRecords.reduce((acc, r) => acc + getRecordOrdinariaMs(r), 0);
+            const totalMs = normalMs + ordinariaMs;
+
+            const totalNormal = Number((normalMs / 3600000).toFixed(2));
+            const totalOrdinaria = Number((ordinariaMs / 3600000).toFixed(2));
             const totalGeneral = Number((totalNormal + totalOrdinaria).toFixed(2));
-            const totalMs = openRecords.reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
+            const totalHM = formatDurationHM(totalMs);
             const batchId = 'CIERRE-' + Date.now();
             const fechaCierre = formatDateYYYYMMDD(new Date());
 
@@ -1272,7 +1321,9 @@
                 horasExtrasNormales: totalNormal,
                 horasExtrasOrdinarias: totalOrdinaria,
                 totalHoras: totalGeneral,
-                duracionTotalHHMM: formatDurationHM(totalMs),
+                normalHHMM: formatDurationHM(normalMs),
+                ordinariaHHMM: formatDurationHM(ordinariaMs),
+                duracionTotalHHMM: totalHM,
                 synced: false
             };
 
@@ -1282,7 +1333,7 @@
             setHistoryFilter('closed');
             renderApp();
 
-            showToast(`Corte "${periodLabel}" realizado (${totalGeneral.toFixed(2)} hrs). Contadores reiniciados.`, 'success');
+            showToast(`Corte "${periodLabel}" realizado (${totalHM} hrs). Contadores reiniciados.`, 'success');
             await sendCloseBatchToGoogleSheets(batch);
         }
 
@@ -1431,13 +1482,11 @@
             saveBtn.disabled = false;
 
             const durationMs = endDt.getTime() - startDt.getTime();
-            const totalHours = Number((durationMs / 3600000).toFixed(2));
             const classification = classifyOvertimeBlock(startDt, endDt);
 
             badgeEl.textContent = classification.badgeText;
             badgeEl.className = `px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${classification.badgeClass}`;
-            document.getElementById('manual-preview-hhmm').textContent = formatDurationHM(durationMs);
-            document.getElementById('manual-preview-decimal').textContent = `${totalHours.toFixed(2)} hrs`;
+            document.getElementById('manual-preview-hhmm').textContent = `${formatDurationHM(durationMs)} hrs`;
             document.getElementById('manual-preview-days').textContent = `${getDayShortName(startDt)} → ${getDayShortName(endDt)}`;
         }
 
@@ -1462,6 +1511,7 @@
             const endTimeStr = endTimeRaw.length === 5 ? `${endTimeRaw}:00` : endTimeRaw;
             const durationMs = endDt.getTime() - startDt.getTime();
             const totalHours = Number((durationMs / 3600000).toFixed(2));
+            const durationHM = formatDurationHM(durationMs);
             const classification = classifyOvertimeBlock(startDt, endDt);
             const noteVal = document.getElementById('manual-shift-note').value.trim();
 
@@ -1478,7 +1528,7 @@
                         fechaSalida: endDateStr,
                         horaSalida: endTimeStr,
                         durationMs: durationMs,
-                        duracionHHMM: formatDurationHM(durationMs),
+                        duracionHHMM: durationHM,
                         tipoHora: classification.tipoHora,
                         horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
                         horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
@@ -1490,6 +1540,36 @@
                     recordToSync = shiftHistory[idx];
                     showToast('Registro actualizado correctamente', 'success');
                 }
+            } else {
+                if (manualModalState.mode === 'close_active') {
+                    delete activeShiftsMap[selectedWorkerId];
+                    document.getElementById('shift-note').value = '';
+                }
+
+                const newRecord = {
+                    id: 'TRN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    workerId: worker.id,
+                    trabajador: worker.name,
+                    fechaEntrada: startDateStr,
+                    horaEntrada: startTimeStr,
+                    fechaSalida: endDateStr,
+                    horaSalida: endTimeStr,
+                    durationMs: durationMs,
+                    duracionHHMM: durationHM,
+                    tipoHora: classification.tipoHora,
+                    horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
+                    horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
+                    totalHoras: totalHours,
+                    observacion: noteVal || (manualModalState.mode === 'close_active' ? 'Cierre Manual de Turno' : 'Ingreso Manual'),
+                    estadoCierre: 'ABIERTO',
+                    editedManually: false,
+                    synced: false
+                };
+
+                shiftHistory.unshift(newRecord);
+                recordToSync = newRecord;
+                showToast(`Turno guardado (${durationHM} hrs - ${classification.tipoHora})`, 'success');
+            }
             } else {
                 if (manualModalState.mode === 'close_active') {
                     delete activeShiftsMap[selectedWorkerId];
@@ -1526,12 +1606,8 @@
             renderApp();
 
             if (webhookUrl && recordToSync) {
-                await sendManualOrEditedShiftToSheets(recordToSync);
+                await sendRecordToGoogleSheets(recordToSync);
             }
-        }
-
-        async function sendManualOrEditedShiftToSheets(record) {
-            await sendRecordToGoogleSheets(record);
         }
 
         // =====================================================================
@@ -1626,34 +1702,24 @@
                 activeBanner.classList.add('hidden');
             }
 
-            // Filtrar turnos abiertos y cierres del trabajador actual
             const openRecords = shiftHistory.filter(r => r.workerId === selectedWorkerId && r.estadoCierre === 'ABIERTO');
             const workerBatches = closedBatches.filter(b => b.workerId === selectedWorkerId);
 
-            // Actualizar tarjetas KPI individuales
-            const normalHours = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0);
-            const ordinariaHours = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0);
-            const totalHours = normalHours + ordinariaHours;
+            const normalMs = openRecords.reduce((acc, r) => acc + getRecordNormalMs(r), 0);
+            const ordinariaMs = openRecords.reduce((acc, r) => acc + getRecordOrdinariaMs(r), 0);
+            const totalMs = normalMs + ordinariaMs;
 
-            const normalMs = openRecords
-                .filter(r => Number(r.horasExtrasNormales || 0) > 0)
-                .reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
-            const ordinariaMs = openRecords
-                .filter(r => Number(r.horasExtrasOrdinarias || 0) > 0)
-                .reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
+            document.getElementById('stat-normal-decimal').textContent = `${formatDurationHM(normalMs)} hrs`;
+            document.getElementById('stat-normal-hhmm').textContent = 'Mismo Sábado / Hábil';
 
-            document.getElementById('stat-normal-decimal').textContent = `${normalHours.toFixed(2)} hrs`;
-            document.getElementById('stat-normal-hhmm').textContent = `${formatDurationHM(normalMs)} (Mismo Sábado / Hábil)`;
+            document.getElementById('stat-ordinaria-decimal').textContent = `${formatDurationHM(ordinariaMs)} hrs`;
+            document.getElementById('stat-ordinaria-hhmm').textContent = 'Sáb→Dom / Domingo';
 
-            document.getElementById('stat-ordinaria-decimal').textContent = `${ordinariaHours.toFixed(2)} hrs`;
-            document.getElementById('stat-ordinaria-hhmm').textContent = `${formatDurationHM(ordinariaMs)} (Sáb→Dom / Domingo)`;
-
-            document.getElementById('stat-total-decimal').textContent = `${totalHours.toFixed(2)} hrs`;
+            document.getElementById('stat-total-decimal').textContent = `${formatDurationHM(totalMs)} hrs`;
             document.getElementById('stat-total-shifts').textContent = `${openRecords.length} ${openRecords.length === 1 ? 'turno abierto' : 'turnos abiertos'}`;
 
             document.getElementById('closed-batches-count').textContent = workerBatches.length;
 
-            // Renderizar tabla de turnos del ciclo abierto
             const tbody = document.getElementById('history-table-body');
             const emptyState = document.getElementById('empty-history');
 
@@ -1664,6 +1730,7 @@
                 emptyState.classList.add('hidden');
                 tbody.innerHTML = openRecords.map(r => {
                     const isOrd = r.tipoHora === 'Hora Extra Ordinaria' || Number(r.horasExtrasOrdinarias || 0) > 0;
+                    const rowHM = getRecordDurationHM(r);
                     const typeBadge = isOrd
                         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">HE Ordinaria</span>`
                         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">HE Normal</span>`;
@@ -1676,14 +1743,14 @@
                         <tr class="hover:bg-slate-850/60 transition">
                             <td class="py-3 px-4">
                                 <div class="font-mono text-xs text-white font-semibold">${escapeHTML(r.fechaEntrada)} <span class="text-emerald-400">${escapeHTML(r.horaEntrada)}</span></div>
-                                <div class="font-mono text-xs text-slate-400 mt-0.5">${escapeHTML(r.fechaSalida)} <span class="text-rose-400">${escapeHTML(r.horaSalida)}</span> <span class="text-[11px] text-slate-500">(${escapeHTML(r.duracionHHMM)})</span></div>
+                                <div class="font-mono text-xs text-slate-400 mt-0.5">${escapeHTML(r.fechaSalida)} <span class="text-rose-400">${escapeHTML(r.horaSalida)}</span></div>
                             </td>
                             <td class="py-3 px-4">${typeBadge}</td>
                             <td class="py-3 px-4 font-mono text-xs font-bold ${!isOrd ? 'text-amber-300' : 'text-slate-600'}">
-                                ${Number(r.horasExtrasNormales || 0).toFixed(2)} hrs
+                                ${!isOrd ? `${rowHM} hrs` : '00:00 hrs'}
                             </td>
                             <td class="py-3 px-4 font-mono text-xs font-bold ${isOrd ? 'text-purple-300' : 'text-slate-600'}">
-                                ${Number(r.horasExtrasOrdinarias || 0).toFixed(2)} hrs
+                                ${isOrd ? `${rowHM} hrs` : '00:00 hrs'}
                             </td>
                             <td class="py-3 px-4 hidden sm:table-cell text-xs text-slate-300 max-w-[180px] truncate" title="${escapeHTML(r.observacion)}">
                                 ${escapeHTML(r.observacion)}
@@ -1703,7 +1770,61 @@
                 }).join('');
             }
 
-            // Renderizar cierres mensuales cerrados
+            renderClosedBatchesList(workerBatches);
+        }
+
+        function renderClosedBatchesList(batches) {
+            const container = document.getElementById('closed-batches-container');
+            if (!container) return;
+
+            if (batches.length === 0) {
+                container.innerHTML = `
+                    <div class="py-8 text-center">
+                        <div class="w-11 h-11 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto mb-2.5 text-slate-500">
+                            <i class="ph ph-archive text-xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-300">Aún no hay cierres mensuales registrados</p>
+                        <p class="text-xs text-slate-500 mt-1">Usa el botón "Hacer Corte / Cierre Mensual" al finalizar el mes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = batches.map(b => {
+                const normHM = b.normalHHMM || formatDurationHM(Math.round(Number(b.horasExtrasNormales || 0) * 3600000));
+                const ordHM = b.ordinariaHHMM || formatDurationHM(Math.round(Number(b.horasExtrasOrdinarias || 0) * 3600000));
+                const totHM = b.duracionTotalHHMM || formatDurationHM(Math.round(Number(b.totalHoras || 0) * 3600000));
+                return `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                Cierre Mensual
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">${escapeHTML(b.fechaCierre)}</span>
+                        </div>
+                        <h4 class="font-bold text-base text-white mt-1">${escapeHTML(b.periodo)}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            ${b.cantidadTurnos} turnos &bull;
+                            <span class="text-amber-300 font-mono">Normal: ${normHM} hrs</span> &bull;
+                            <span class="text-purple-300 font-mono">Ordinaria: ${ordHM} hrs</span> &bull;
+                            <strong class="text-emerald-400 font-mono">Total: ${totHM} hrs</strong>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-center">
+                        ${b.synced
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold"><i class="ph-bold ph-check"></i> En Sheets</span>`
+                            : `<button onclick="retrySyncBatch('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold cursor-pointer"><i class="ph-bold ph-cloud-arrow-up"></i> Sincronizar</button>`
+                        }
+                        <button onclick="exportBatchCSV('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer" title="Descargar CSV de este cierre">
+                            <i class="ph-bold ph-file-csv text-emerald-400"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
             renderClosedBatchesList(workerBatches);
         }
 
@@ -1801,26 +1922,28 @@
                 'Fecha Salida',
                 'Hora Salida',
                 'Tipo de Hora',
-                'Horas Extras Normales',
-                'Horas Extras Ordinarias',
-                'Total Horas',
-                'Duracion (HH:MM)',
+                'Horas Extras Normales (HH:MM)',
+                'Horas Extras Ordinarias (HH:MM)',
+                'Total Horas (HH:MM)',
                 'Observacion/Estado'
             ];
 
-            const rows = records.map(r => [
-                `"${(r.trabajador || '').replace(/"/g, '""')}"`,
-                r.fechaEntrada || '',
-                r.horaEntrada || '',
-                r.fechaSalida || '',
-                r.horaSalida || '',
-                `"${(r.tipoHora || '').replace(/"/g, '""')}"`,
-                String(Number(r.horasExtrasNormales || 0).toFixed(2)).replace('.', ','),
-                String(Number(r.horasExtrasOrdinarias || 0).toFixed(2)).replace('.', ','),
-                String(Number(r.totalHoras || 0).toFixed(2)).replace('.', ','),
-                r.duracionHHMM || '',
-                `"${((r.observacion || 'Turno Extra') + ' [' + (r.estadoCierre || 'ABIERTO') + ']').replace(/"/g, '""')}"`
-            ]);
+            const rows = records.map(r => {
+                const isOrd = r.tipoHora === 'Hora Extra Ordinaria' || Number(r.horasExtrasOrdinarias || 0) > 0;
+                const hm = getRecordDurationHM(r);
+                return [
+                    `"${(r.trabajador || '').replace(/"/g, '""')}"`,
+                    r.fechaEntrada || '',
+                    r.horaEntrada || '',
+                    r.fechaSalida || '',
+                    r.horaSalida || '',
+                    `"${(r.tipoHora || '').replace(/"/g, '""')}"`,
+                    !isOrd ? hm : '00:00',
+                    isOrd ? hm : '00:00',
+                    hm,
+                    `"${((r.observacion || 'Turno Extra') + ' [' + (r.estadoCierre || 'ABIERTO') + ']').replace(/"/g, '""')}"`
+                ];
+            });
 
             const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(e => e.join(';'))].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1897,10 +2020,33 @@
         }
 
         function formatDurationHM(ms) {
-            const totalMinutes = Math.floor(ms / 60000);
+            const totalMinutes = Math.round(ms / 60000);
             const hours = Math.floor(totalMinutes / 60);
             const minutes = totalMinutes % 60;
             return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        }
+
+        function getRecordDurationMs(r) {
+            if (r.duracionHHMM && /^\d+:\d{2}$/.test(r.duracionHHMM.trim())) {
+                const parts = r.duracionHHMM.trim().split(':');
+                return (Number(parts[0]) * 60 + Number(parts[1])) * 60000;
+            }
+            if (r.durationMs) return Number(r.durationMs);
+            return Math.round(Number(r.totalHoras || 0) * 3600000);
+        }
+
+        function getRecordDurationHM(r) {
+            return formatDurationHM(getRecordDurationMs(r));
+        }
+
+        function getRecordNormalMs(r) {
+            const isOrd = r.tipoHora === 'Hora Extra Ordinaria' || Number(r.horasExtrasOrdinarias || 0) > 0;
+            return isOrd ? 0 : getRecordDurationMs(r);
+        }
+
+        function getRecordOrdinariaMs(r) {
+            const isOrd = r.tipoHora === 'Hora Extra Ordinaria' || Number(r.horasExtrasOrdinarias || 0) > 0;
+            return isOrd ? getRecordDurationMs(r) : 0;
         }
 
         function escapeHTML(str) {
@@ -1945,15 +2091,12 @@
         }
     </script>
     <script>
-        // Botón día / noche (guarda la preferencia en este navegador)
         function updateThemeButton() {
             var isDay = document.documentElement.classList.contains('day');
             var icon = document.getElementById('theme-icon');
             var label = document.getElementById('theme-label');
             if (icon) icon.className = 'ph-bold ' + (isDay ? 'ph-moon' : 'ph-sun') + ' text-base';
             if (label) label.textContent = isDay ? 'Noche' : 'Día';
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', isDay ? '#ffffff' : '#0f172a');
         }
         function toggleTheme() {
             var isDay = document.documentElement.classList.toggle('day');
@@ -1961,14 +2104,6 @@
             updateThemeButton();
         }
         updateThemeButton();
-    </script>
-    <script>
-        // Registro del service worker (solo funciona con https o localhost, ej. Netlify)
-        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-            window.addEventListener('load', function () {
-                navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW no registrado:', e); });
-            });
-        }
     </script>
 </body>
 </html>
