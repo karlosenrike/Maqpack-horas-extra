@@ -695,10 +695,6 @@
                         <i class="ph-bold ph-warning-circle"></i>
                         <span>La fecha/hora de salida debe ser posterior a la de entrada.</span>
                     </div>
-                    <div id="manual-preview-details" class="grid grid-cols-3 gap-2 pt-1 text-xs">
-                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
-                            <span class="text-[10px] text-slate-400 block">Duración</span>
-                            <strong id="manual-preview-hhmm" class="font-mono text-sm text-white">00:00</strong>
                     <div id="manual-preview-details" class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
                             <span class="text-[10px] text-slate-400 block">Tiempo del Turno (HH:MM)</span>
@@ -1570,36 +1566,6 @@
                 recordToSync = newRecord;
                 showToast(`Turno guardado (${durationHM} hrs - ${classification.tipoHora})`, 'success');
             }
-            } else {
-                if (manualModalState.mode === 'close_active') {
-                    delete activeShiftsMap[selectedWorkerId];
-                    document.getElementById('shift-note').value = '';
-                }
-
-                const newRecord = {
-                    id: 'TRN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                    workerId: worker.id,
-                    trabajador: worker.name,
-                    fechaEntrada: startDateStr,
-                    horaEntrada: startTimeStr,
-                    fechaSalida: endDateStr,
-                    horaSalida: endTimeStr,
-                    durationMs: durationMs,
-                    duracionHHMM: formatDurationHM(durationMs),
-                    tipoHora: classification.tipoHora,
-                    horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
-                    horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
-                    totalHoras: totalHours,
-                    observacion: noteVal || (manualModalState.mode === 'close_active' ? 'Cierre Manual de Turno' : 'Ingreso Manual'),
-                    estadoCierre: 'ABIERTO',
-                    editedManually: false,
-                    synced: false
-                };
-
-                shiftHistory.unshift(newRecord);
-                recordToSync = newRecord;
-                showToast(`Turno guardado (${totalHours.toFixed(2)} hrs - ${classification.tipoHora})`, 'success');
-            }
 
             saveStateToStorage();
             closeManualShiftModal();
@@ -1823,56 +1789,6 @@
                 </div>
             `;
             }).join('');
-        }
-
-            renderClosedBatchesList(workerBatches);
-        }
-
-        function renderClosedBatchesList(batches) {
-            const container = document.getElementById('closed-batches-container');
-            if (!container) return;
-
-            if (batches.length === 0) {
-                container.innerHTML = `
-                    <div class="py-8 text-center">
-                        <div class="w-11 h-11 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto mb-2.5 text-slate-500">
-                            <i class="ph ph-archive text-xl"></i>
-                        </div>
-                        <p class="text-sm font-medium text-slate-300">Aún no hay cierres mensuales registrados</p>
-                        <p class="text-xs text-slate-500 mt-1">Usa el botón "Hacer Corte / Cierre Mensual" al finalizar el mes.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = batches.map(b => `
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                Cierre Mensual
-                            </span>
-                            <span class="text-xs font-mono text-slate-400">${escapeHTML(b.fechaCierre)}</span>
-                        </div>
-                        <h4 class="font-bold text-base text-white mt-1">${escapeHTML(b.periodo)}</h4>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            ${b.cantidadTurnos} turnos &bull;
-                            <span class="text-amber-300 font-mono">Normal: ${Number(b.horasExtrasNormales).toFixed(2)}h</span> &bull;
-                            <span class="text-purple-300 font-mono">Ordinaria: ${Number(b.horasExtrasOrdinarias).toFixed(2)}h</span> &bull;
-                            <strong class="text-emerald-400 font-mono">Total: ${Number(b.totalHoras).toFixed(2)}h</strong>
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2 self-start sm:self-center">
-                        ${b.synced
-                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold"><i class="ph-bold ph-check"></i> En Sheets</span>`
-                            : `<button onclick="retrySyncBatch('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold cursor-pointer"><i class="ph-bold ph-cloud-arrow-up"></i> Sincronizar</button>`
-                        }
-                        <button onclick="exportBatchCSV('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer" title="Descargar CSV de este cierre">
-                            <i class="ph-bold ph-file-csv text-emerald-400"></i> CSV
-                        </button>
-                    </div>
-                </div>
-            `).join('');
         }
 
         // =====================================================================
