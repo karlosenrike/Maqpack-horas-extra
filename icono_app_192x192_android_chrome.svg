@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="40" fill="#ffffff"/>
+  <rect x="0" y="0" width="77" height="14" fill="#1cc601"/>
+  <rect x="77" y="0" width="67" height="14" fill="#407db3"/>
+  <rect x="144" y="0" width="48" height="14" fill="#fe6b3f"/>
+  <circle cx="96" cy="82" r="42" fill="#f1fbef" stroke="#2b6199" stroke-width="8"/>
+  <path d="M96 58v26l18 11" fill="none" stroke="#1cc601" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#2b6199">MAQPACK</text>
+  <text x="96" y="172" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="13" fill="#407db3">HORAS EXTRAS</text>
+</svg>

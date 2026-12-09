@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Control de Horas Extras | Maqpack</title>
+
+    <!-- Configuración PWA para instalar como App en Android (Chrome) e iOS -->
+    <meta name="theme-color" content="#2b6199">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Horas Extras">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html.day { color-scheme: light; }
+        html:not(.day) { color-scheme: dark; }
+        /* ===== Modo DÍA (el modo noche es el diseño original) ===== */
+        html.day body.bg-slate-950 { background-color: #f1f5f9; }
+        html.day .divide-slate-800\/70 > * + * { border-color: #e2e8f0; }
+        html.day .placeholder-slate-500::placeholder { color: #94a3b8; }
+        html.day .shadow-xl { box-shadow: 0 4px 18px rgba(15,23,42,.08); }
+        html.day button.shadow-lg { box-shadow: 0 6px 16px rgba(15,23,42,.18); }
+        html.day .bg-slate-900{background-color:#ffffff}
+        html.day .bg-slate-900\/90{background-color:rgba(255,255,255,.92)}
+        html.day .bg-slate-900\/95{background-color:#ffffff}
+        html.day .bg-slate-850{background-color:#f8fafc}
+        html.day .bg-slate-850\/60{background-color:#f8fafc}
+        html.day .bg-slate-800{background-color:#f1f5f9}
+        html.day .bg-slate-800\/90{background-color:#f1f5f9}
+        html.day .bg-slate-800\/80{background-color:#f1f5f9}
+        html.day .bg-slate-800\/60{background-color:#f1f5f9}
+        html.day .bg-slate-700{background-color:#e2e8f0}
+        html.day .bg-slate-600{background-color:#94a3b8}
+        html.day .bg-slate-500{background-color:#94a3b8}
+        html.day .bg-slate-950{background-color:#f8fafc}
+        html.day .bg-slate-950\/60{background-color:#f1f5f9}
+        html.day .bg-slate-950\/70{background-color:#f1f5f9}
+        html.day .bg-slate-950\/80{background-color:#f1f5f9}
+        html.day .bg-slate-950\/85{background-color:rgba(15,23,42,.45)}
+        html.day .bg-emerald-950{background-color:#ecfdf5}
+        html.day .bg-emerald-950\/40{background-color:#ecfdf5}
+        html.day .bg-emerald-950\/95{background-color:#ecfdf5}
+        html.day .bg-rose-950\/40{background-color:#fff1f2}
+        html.day .bg-rose-950\/95{background-color:#fff1f2}
+        html.day .bg-amber-950\/35{background-color:#fffbeb}
+        html.day .bg-amber-950\/50{background-color:#fffbeb}
+        html.day .bg-amber-950\/95{background-color:#fffbeb}
+        html.day .bg-purple-950\/40{background-color:#faf5ff}
+        html.day .hover\:bg-slate-700:hover{background-color:#e2e8f0}
+        html.day .hover\:bg-slate-800:hover{background-color:#f1f5f9}
+        html.day .hover\:bg-slate-850:hover{background-color:#f1f5f9}
+        html.day .hover\:bg-slate-850\/60:hover{background-color:#f1f5f9}
+        html.day .text-white{color:#0f172a}
+        html.day .text-slate-100{color:#0f172a}
+        html.day .text-slate-200{color:#1e293b}
+        html.day .text-slate-300{color:#334155}
+        html.day .text-slate-400{color:#64748b}
+        html.day .text-slate-500{color:#64748b}
+        html.day .text-slate-600{color:#94a3b8}
+        html.day .text-emerald-400{color:#047857}
+        html.day .text-emerald-300{color:#047857}
+        html.day .text-emerald-200{color:#065f46}
+        html.day .text-emerald-100\/80{color:#065f46}
+        html.day .text-amber-400{color:#b45309}
+        html.day .text-amber-300{color:#b45309}
+        html.day .text-amber-200{color:#92400e}
+        html.day .text-amber-200\/90{color:#92400e}
+        html.day .text-purple-400{color:#7e22ce}
+        html.day .text-purple-300{color:#7e22ce}
+        html.day .text-purple-200{color:#6b21a8}
+        html.day .text-purple-300\/70{color:#7e22ce}
+        html.day .text-rose-400{color:#be123c}
+        html.day .text-rose-300{color:#be123c}
+        html.day .text-rose-200{color:#9f1239}
+        html.day .text-rose-100\/80{color:#9f1239}
+        html.day .text-sky-400{color:#0369a1}
+        html.day .text-sky-300{color:#0369a1}
+        html.day .hover\:text-white:hover{color:#0f172a}
+        html.day .hover\:text-sky-300:hover{color:#0c4a6e}
+        html.day .hover\:text-rose-400:hover{color:#9f1239}
+        html.day .hover\:text-emerald-400:hover{color:#047857}
+        html.day .group:hover .group-hover\:text-amber-300{color:#92400e}
+        html.day .border-slate-800{border-color:#e2e8f0}
+        html.day .border-slate-800\/80{border-color:#e2e8f0}
+        html.day .border-slate-700{border-color:#cbd5e1}
+        html.day .border-slate-700\/80{border-color:#cbd5e1}
+        html.day .border-slate-700\/70{border-color:#cbd5e1}
+        html.day .hover\:border-slate-700:hover{border-color:#cbd5e1}
+        /* Botones sólidos Entrada / Salida / Confirmar: texto blanco en ambos modos */
+        html.day .bg-emerald-600, html.day .bg-emerald-600 *,
+        html.day .bg-rose-600, html.day .bg-rose-600 * { color: #ffffff; }
+        html.day #close-cycle-modal, html.day #confirm-modal, html.day #manual-shift-modal { background-color: rgba(15,23,42,.45); }
+
+        /* Toque Maqpack en modo día: degradado suave + franja tricolor */
+        html.day #home-hero, html.day #worker-hero { background: linear-gradient(135deg, #ffffff 0%, #f1fbef 55%, #ebf4fc 100%); border-color: #cfe8d3; }
+        html.day #home-hero::before, html.day #worker-hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1cc601 0 40%, #407db3 40% 75%, #fe6b3f 75% 100%); }
+        html.day #home-hero > div.absolute, html.day #worker-hero > div.absolute { display: none; }
+        html.day #home-hero h2 { color: #2b6199; }
+        html.day #home-hero #home-live-clock { color: #2b6199; }
+        html.day #home-hero .bg-slate-950\/80, html.day #home-hero .bg-slate-800\/90,
+        html.day #worker-hero .bg-slate-950\/80, html.day #worker-hero .bg-slate-800\/90 { background-color: #ffffff; border-color: #cfe8d3; }
+
+        /* Toque Maqpack en modo noche: azul marino con matiz verde/azul + franja tricolor */
+        html:not(.day) #home-hero, html:not(.day) #worker-hero { background: linear-gradient(135deg, #0f172a 0%, #0c2a2c 55%, #10294a 100%); border-color: #24506a; }
+        html:not(.day) #home-hero::before, html:not(.day) #worker-hero::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #1cc601 0 40%, #407db3 40% 75%, #fe6b3f 75% 100%); }
+        html:not(.day) #home-hero > div.absolute, html:not(.day) #worker-hero > div.absolute { display: none; }
+        html:not(.day) #home-hero h2 { color: #8cc0ee; }
+        html:not(.day) #home-hero #home-live-clock { color: #6ee75a; }
+        html:not(.day) #home-hero .bg-slate-950\/80, html:not(.day) #home-hero .bg-slate-800\/90,
+        html:not(.day) #worker-hero .bg-slate-950\/80, html:not(.day) #worker-hero .bg-slate-800\/90 { background-color: rgba(9,13,22,.65); border-color: #24506a; }
+        html:not(.day) header { border-bottom-color: #1d3f5c; }
+        /* Íconos circulares de Entrada / Salida: círculo blanco con ícono de color (visible en día y noche) */
+        #btn-clock-in i { color: #059669; }
+        #btn-clock-out i { color: #e11d48; }
+    </style>
+    <script>
+        (function () {
+            var t = 'day';
+            try { t = localStorage.getItem('horas-extras-tema') || 'day'; } catch (e) {}
+            document.documentElement.classList.toggle('day', t === 'day');
+        })();
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Barra Superior -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <!-- Botón Volver al Home (visible solo en vista individual) -->
+                <button id="btn-back-home" onclick="goToHome()" class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 shrink-0 cursor-pointer">
+                    <i class="ph-bold ph-arrow-left text-base"></i>
+                    <span>Equipo / Home</span>
+                </button>
+
+                <!-- Logo y Título en Home -->
+                <div id="header-brand" class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-white rounded-xl px-2 py-1 shrink-0 shadow-sm border border-slate-200"><img id="maqpack-logo-src" src="data:image/jpeg;base64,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" alt="Maqpack - Sistemas de Embalaje" class="h-7 sm:h-9 w-auto block"></div>
+                    <div class="min-w-0">
+                        <h1 class="hidden sm:block font-bold text-base sm:text-lg leading-tight tracking-tight text-white truncate">Control de Horas Extras</h1>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <span id="sync-indicator-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                            <span id="sync-indicator-text" class="text-slate-400 truncate">Sin vincular a Sheets</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-install-pwa" onclick="triggerInstallPWA()" type="button" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 transition border border-sky-500/45 text-xs font-bold text-sky-300 cursor-pointer" title="Instalar aplicación en el teléfono">
+                    <i class="ph-bold ph-device-mobile text-base"></i>
+                    <span>Instalar App</span>
+                </button>
+                <button id="btn-theme" onclick="toggleTheme()" type="button" aria-label="Cambiar entre modo día y noche" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+                    <i id="theme-icon" class="ph-bold ph-moon text-base"></i>
+                    <span id="theme-label" class="hidden sm:inline">Noche</span>
+                </button>
+                <button id="btn-sync-from-sheets" onclick="syncFromGoogleSheets(true)" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 transition border border-emerald-500/40 text-xs font-bold text-emerald-300 cursor-pointer" title="Actualizar registros desde Google Sheets">
+                    <i id="sync-sheets-icon" class="ph-bold ph-arrows-clockwise text-base"></i>
+                    <span class="hidden sm:inline">Sincronizar</span>
+                </button>
+                <a href="https://docs.google.com/spreadsheets/d/1Ccia_9W-pQrH-DANuomkeYjKyjKt3VDRJ_C3XEdjrVk/edit" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 cursor-pointer" title="Abrir planilla en Google Sheets">
+                    <i class="ph-bold ph-microsoft-excel-logo text-emerald-400 text-base"></i>
+                    <span class="hidden sm:inline">Abrir Planilla Sheets</span>
+                    <span class="sm:hidden">Planilla</span>
+                    <i class="ph-bold ph-arrow-square-out text-xs text-slate-400"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         VISTA 1: PANTALLA HOME LIMPIA E INDIVIDUALIZADA (SIN MÉTRICAS GLOBALES)
+    ====================================================================== -->
+    <main id="view-home" class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+        
+        <!-- Encabezado Simple de Selección de Trabajador -->
+        <section id="home-hero" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-medium text-slate-300 mb-2">
+                        <i class="ph-fill ph-calendar-blank text-amber-400"></i>
+                        <span id="home-live-date" class="capitalize">Cargando fecha...</span>
+                        <span id="home-day-badge" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-700 text-slate-300">--</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Selecciona tu perfil para registrar</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        Ingresa a tu panel personal para marcar entrada/salida, revisar tus contadores y hacer tu cierre mensual.
+                    </p>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-center sm:text-right shrink-0">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Hora Local</p>
+                    <div id="home-live-clock" class="font-mono text-2xl sm:text-3xl font-bold text-white">00:00:00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Selección de Trabajadores (Solo Identidad y Estado Actual) -->
+        <section>
+            <div class="flex items-center justify-between gap-2 mb-3.5 px-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i class="ph-bold ph-users-three text-amber-400 text-sm"></i>
+                    Trabajadores de Turno
+                </h3>
+                <button onclick="exportAllToCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 hover:text-emerald-400 transition cursor-pointer" title="Descargar respaldo CSV completo">
+                    <i class="ph-bold ph-download-simple text-sm"></i>
+                    <span>Respaldo CSV</span>
+                </button>
+            </div>
+
+            <!-- Grid de Tarjetas Individuales Limpias -->
+            <div id="workers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <!-- Tarjetas renderizadas dinámicamente por JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         VISTA 2: PANEL INDIVIDUAL DEL TRABAJADOR SELECCIONADO
+    ====================================================================== -->
+    <main id="view-worker" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 flex-col gap-6">
+
+        <!-- Tarjeta Identidad del Trabajador + Reloj Digital en Tiempo Real -->
+        <section id="worker-hero" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-800/20 to-transparent pointer-events-none"></div>
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800/80 relative">
+                <div class="flex items-center gap-3.5">
+                    <div id="worker-avatar" class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-xl tracking-tight border shrink-0 shadow-lg">
+                        DM
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Pestaña Google Sheets:</span>
+                            <span id="worker-sheet-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">Daniel Moreno</span>
+                        </div>
+                        <h2 id="worker-full-name" class="text-xl sm:text-2xl font-extrabold text-white leading-tight mt-0.5">Nombre Trabajador</h2>
+                        <div class="flex items-center gap-2 mt-1 text-xs text-slate-400">
+                            <span id="live-date" class="capitalize">--</span>
+                            <span id="day-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-700 text-slate-300">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-center sm:text-right">
+                    <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Reloj Local</p>
+                    <div id="live-clock" class="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                        00:00:00
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner de Turno en Curso con Clasificación en Vivo: Normal vs Ordinaria -->
+            <div id="active-shift-banner" class="hidden mt-5 p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="relative flex h-3.5 w-3.5 shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Turno en curso</p>
+                            <p class="text-sm text-slate-300">
+                                Entrada: <strong id="active-start-day" class="text-white">--</strong> <strong id="active-start-time" class="font-mono text-white">--:--</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-full sm:w-auto text-center sm:text-right bg-slate-950/70 px-4 py-2 rounded-lg border border-emerald-500/20">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Tiempo transcurrido</p>
+                        <p id="active-timer" class="font-mono text-2xl font-bold text-emerald-400">00:00:00</p>
+                    </div>
+                </div>
+
+                <!-- Indicador dinámico en tiempo real: Hora Extra Normal vs Hora Extra Ordinaria -->
+                <div id="active-rate-indicator" class="px-3.5 py-2.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-2 transition-colors">
+                    <span id="active-rate-label" class="flex items-center gap-2">
+                        <i class="ph-bold ph-tag"></i> Calculando tipo de hora extra...
+                    </span>
+                    <span id="active-rate-badge" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shrink-0">--</span>
+                </div>
+
+                <!-- Botón secundario para cerrar un turno en curso con una hora pasada (olvido de salida) -->
+                <div class="pt-1 flex justify-end">
+                    <button onclick="openManualShiftModal('close_active')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-xs font-bold text-amber-300 transition cursor-pointer">
+                        <i class="ph-bold ph-clock-clockwise text-sm"></i>
+                        <span>¿Olvidaste marcar salida? Cerrar con hora manual</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Campo de Nota / Cliente / OT -->
+            <div class="mt-5 mb-5">
+                <label for="shift-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                    Observación / Motivo / OT <span class="text-slate-500 font-normal lowercase">(opcional — editable antes de marcar salida)</span>
+                </label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i class="ph ph-buildings text-lg"></i>
+                    </div>
+                    <input type="text" id="shift-note" oninput="handleNoteInput()" placeholder="Ej: Turno Sáb->Dom, Mantención Planta, OT-452..." 
+                        class="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Botones Principales: Entrada y Salida -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Botón Registrar Entrada -->
+                <button id="btn-clock-in" onclick="handleClockIn()" 
+                    class="group relative flex flex-col items-center justify-center p-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-lg shadow-emerald-950/50 border border-emerald-400/30 cursor-pointer">
+                    <div class="w-14 h-14 rounded-full bg-white shadow-md ring-4 ring-white/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                        <i class="ph-bold ph-sign-in text-3xl"></i>
+                    </div>
+                    <span class="text-lg font-extrabold tracking-wide text-white">REGISTRAR ENTRADA</span>
+                    <span class="text-xs text-emerald-100/80 mt-0.5">Iniciar conteo de turno</span>
+                </button>
+
+                <!-- Botón Registrar Salida -->
+                <button id="btn-clock-out" onclick="handleClockOut()" disabled
+                    class="group relative flex flex-col items-center justify-center p-6 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] disabled:opacity-35 disabled:pointer-events-none transition-all shadow-lg shadow-rose-950/50 border border-rose-400/30 cursor-pointer">
+                    <div class="w-14 h-14 rounded-full bg-white shadow-md ring-4 ring-white/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                        <i class="ph-bold ph-sign-out text-3xl"></i>
+                    </div>
+                    <span class="text-lg font-extrabold tracking-wide text-white">REGISTRAR SALIDA</span>
+                    <span class="text-xs text-rose-100/80 mt-0.5">Cerrar y enviar a su pestaña</span>
+                </button>
+            </div>
+
+            <!-- Barra de Ingreso Manual por Olvido -->
+            <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <i class="ph-bold ph-info text-sky-400 text-sm shrink-0"></i>
+                    <span>¿Olvidaste marcar entrada y salida de un turno anterior?</span>
+                </p>
+                <button onclick="openManualShiftModal('create')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-500/40 text-xs font-bold text-sky-300 transition cursor-pointer shrink-0">
+                    <i class="ph-bold ph-calendar-plus text-base"></i>
+                    <span>+ Ingreso Manual de Turno</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Barra de Período Activo + Botón de Corte / Cierre Mensual -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Contadores del Ciclo Mensual Actual</h3>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">
+                    Mismo Sábado &rarr; <strong class="text-amber-300">Hora Extra Normal</strong> &bull; Sábado&rarr;Domingo o Domingo &rarr; <strong class="text-purple-300">Hora Extra Ordinaria</strong>
+                </p>
+            </div>
+            <button onclick="openWorkerCloseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-amber-950/40 shrink-0 cursor-pointer">
+                <i class="ph-bold ph-scissors text-base"></i>
+                <span>Hacer Corte / Cierre Mensual</span>
+            </button>
+        </section>
+
+        <!-- Tarjetas KPI Independientes: Horas Extras Normales vs Horas Extras Ordinarias vs Total -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- KPI 1: Horas Extras Normales -->
+            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between text-amber-400 text-xs font-bold uppercase tracking-wider mb-1">
+                    <span>Horas Extras Normales</span>
+                    <i class="ph-bold ph-sun text-base"></i>
+                </div>
+                <p id="stat-normal-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-amber-300">0.00 hrs</p>
+                <p id="stat-normal-hhmm" class="font-mono text-xs text-slate-400 mt-0.5">00:00 (Mismo Sábado / Hábil)</p>
+            </div>
+
+            <!-- KPI 2: Horas Extras Ordinarias -->
+            <div class="bg-slate-900 border border-purple-500/35 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between text-purple-400 text-xs font-bold uppercase tracking-wider mb-1">
+                    <span>Horas Extras Ordinarias</span>
+                    <i class="ph-bold ph-moon-stars text-base"></i>
+                </div>
+                <p id="stat-ordinaria-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-purple-300">0.00 hrs</p>
+                <p id="stat-ordinaria-hhmm" class="font-mono text-xs text-purple-300/70 mt-0.5">00:00 (Sáb&rarr;Dom / Domingo)</p>
+            </div>
+
+            <!-- KPI 3: Total General Ciclo Abierto -->
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 relative overflow-hidden">
+                <div class="flex items-center justify-between text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+                    <span>Total General Ciclo</span>
+                    <i class="ph-bold ph-sigma text-base"></i>
+                </div>
+                <p id="stat-total-decimal" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-400">0.00 hrs</p>
+                <p id="stat-total-shifts" class="font-mono text-xs text-slate-400 mt-0.5">0 turnos abiertos</p>
+            </div>
+        </section>
+
+        <!-- Historial Local del Trabajador con Pestañas: Ciclo Actual vs Cierres Mensuales -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-bold text-base text-white flex items-center gap-2">
+                        <i class="ph-bold ph-list-dashes text-amber-400"></i>
+                        <span>Registros de <span id="history-worker-name">Trabajador</span></span>
+                    </h2>
+                    <!-- Filtro de Ciclo Abierto vs Cierres Mensuales -->
+                    <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                        <button id="tab-open-cycle" onclick="setHistoryFilter('open')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950">
+                            Turnos del Ciclo Actual
+                        </button>
+                        <button id="tab-closed-cycles" onclick="setHistoryFilter('closed')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">
+                            Cierres Mensuales (<span id="closed-batches-count">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <button onclick="openManualShiftModal('create')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-xs font-bold text-sky-300 border border-sky-500/35 transition cursor-pointer" title="Ingresar un turno manualmente">
+                        <i class="ph-bold ph-plus-circle text-base"></i>
+                        Ingreso Manual
+                    </button>
+                    <button onclick="exportWorkerCSV('open')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer" title="Descargar CSV del ciclo actual">
+                        <i class="ph-bold ph-file-csv text-emerald-400 text-base"></i>
+                        CSV Ciclo
+                    </button>
+                    <button onclick="exportWorkerCSV('all')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700/70 transition cursor-pointer" title="Descargar todo el historial del trabajador">
+                        <i class="ph-bold ph-archive text-sky-400 text-base"></i>
+                        CSV Histórico
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR A: Tabla de Turnos (Ciclo Actual Abierto) -->
+            <div id="open-shifts-container">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/60 border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                <th class="py-3 px-4">Entrada &rarr; Salida</th>
+                                <th class="py-3 px-4">Tipo de Hora</th>
+                                <th class="py-3 px-4">HE Normal</th>
+                                <th class="py-3 px-4">HE Ordinaria</th>
+                                <th class="py-3 px-4 hidden sm:table-cell">Observación</th>
+                                <th class="py-3 px-4 text-center">Sheets</th>
+                                <th class="py-3 px-3 text-right"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-800/70 text-sm">
+                            <!-- Filas renderizadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Estado Vacío Ciclo Abierto -->
+                <div id="empty-history" class="hidden py-10 px-4 text-center">
+                    <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-500">
+                        <i class="ph ph-clipboard-text text-2xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-slate-300">No hay turnos abiertos en el ciclo actual</p>
+                    <p class="text-xs text-slate-500 mt-1">Presiona "Registrar Entrada" o usa "+ Ingreso Manual de Turno" si olvidaste marcar.</p>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR B: Historial de Cortes / Cierres Mensuales -->
+            <div id="closed-batches-container" class="hidden p-4 sm:p-5 space-y-4">
+                <!-- Tarjetas de cortes cerrados renderizadas dinámicamente -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer discreto -->
+    <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-500">
+        <img src="data:image/jpeg;base64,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" alt="Maqpack - Sistemas de Embalaje" class="h-6 w-auto mx-auto mb-3 bg-white rounded-lg px-2 py-0.5 border border-slate-200">
+        Mismo Sábado: Hora Extra Normal &bull; Sábado a Domingo o Domingo: Hora Extra Ordinaria &bull; 1 pestaña por trabajador en Google Sheets.
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 2: CORTE / CIERRE MENSUAL INDIVIDUAL DEL TRABAJADOR
+    ====================================================================== -->
+    <div id="close-cycle-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
+                        <i class="ph-bold ph-scissors text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="close-modal-title" class="font-bold text-base text-white">Corte / Cierre Mensual</h3>
+                        <p id="close-modal-subtitle" class="text-[11px] text-slate-400">Pestaña Google Sheets: --</p>
+                    </div>
+                </div>
+                <button onclick="closeCycleModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-sm">
+                <div>
+                    <label for="close-period-label" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nombre del Período / Mes de Cierre
+                    </label>
+                    <input type="text" id="close-period-label" placeholder="Ej: Diciembre 2026"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <!-- Resumen de Totales Individuales a Cerrar -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Turnos abiertos incluidos:</span>
+                        <strong id="close-summary-count" class="font-mono text-white">0</strong>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-amber-400 font-semibold">Horas Extras Normales:</span>
+                        <strong id="close-summary-normal" class="font-mono text-amber-300">0.00 hrs</strong>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-purple-400 font-semibold">Horas Extras Ordinarias:</span>
+                        <strong id="close-summary-ordinaria" class="font-mono text-purple-300">0.00 hrs</strong>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-sm">
+                        <span class="font-bold text-emerald-400">Total General a Cerrar:</span>
+                        <strong id="close-summary-total" class="font-mono text-base font-extrabold text-emerald-300">0.00 hrs</strong>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Al confirmar, se archivarán únicamente los turnos abiertos de este trabajador en su pestaña <strong class="text-slate-200">Cierres Mensuales</strong>, sus contadores volverán a <strong class="text-slate-200">0.00 hrs</strong> y se enviará una fila resumen a su pestaña en Google Sheets.
+                </p>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900 flex justify-end gap-2.5">
+                <button onclick="closeCycleModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">
+                    Cancelar
+                </button>
+                <button onclick="executeCycleClose()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5">
+                    <i class="ph-bold ph-check-circle text-base"></i>
+                    Confirmar Corte Mensual
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: CONFIRMACIÓN DE ELIMINACIÓN DE REGISTRO
+    ====================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                    <i class="ph-bold ph-trash text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base text-white">¿Eliminar este registro?</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Se quitará del historial local y se recalcularán tus contadores.</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="confirm-accept-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: INGRESO MANUAL / EDICIÓN DE TURNO / CIERRE CON HORA MANUAL
+    ====================================================================== -->
+    <div id="manual-shift-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Cabecera Modal -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+                <div class="flex items-center gap-2.5">
+                    <div id="manual-modal-icon-box" class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-sky-400 shrink-0">
+                        <i id="manual-modal-icon" class="ph-bold ph-calendar-plus text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="manual-modal-title" class="font-bold text-base text-white">Ingreso Manual de Turno</h3>
+                        <p id="manual-modal-subtitle" class="text-[11px] text-slate-400">Trabajador: --</p>
+                    </div>
+                </div>
+                <button onclick="closeManualShiftModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo Formulario -->
+            <div class="p-5 overflow-y-auto space-y-4 text-sm">
+                
+                <!-- Aviso contextual cuando se edita un turno ya sincronizado con Sheets -->
+                <div id="manual-edit-sheets-warning" class="hidden p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-200 leading-relaxed">
+                    <div class="flex items-start gap-2.5">
+                        <i class="ph-bold ph-warning-circle text-amber-400 text-base shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="font-bold text-amber-300">Este turno ya fue enviado a Google Sheets</p>
+                            <p class="mt-0.5 text-amber-200/90">
+                                Al guardar los cambios, el turno se recalculará localmente y se reenviará a Google Sheets etiquetado como <strong>[EDITADO MANUALMENTE]</strong>. Recuerda revisar la planilla si necesitas eliminar la fila anterior duplicada.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque Fecha y Hora de Entrada -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-2.5 flex items-center gap-1.5">
+                        <i class="ph-bold ph-sign-in"></i> Fecha y Hora de Entrada
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="manual-start-date" class="block text-[11px] text-slate-400 mb-1">Fecha Entrada</label>
+                            <input type="date" id="manual-start-date" onchange="updateManualShiftPreview()"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-mono text-white outline-none">
+                        </div>
+                        <div>
+                            <label for="manual-start-time" class="block text-[11px] text-slate-400 mb-1">Hora Entrada (24h)</label>
+                            <input type="time" id="manual-start-time" step="1" onchange="updateManualShiftPreview()"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-mono text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque Fecha y Hora de Salida -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-400 mb-2.5 flex items-center gap-1.5">
+                        <i class="ph-bold ph-sign-out"></i> Fecha y Hora de Salida
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="manual-end-date" class="block text-[11px] text-slate-400 mb-1">Fecha Salida</label>
+                            <input type="date" id="manual-end-date" onchange="updateManualShiftPreview()"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2.5 text-xs font-mono text-white outline-none">
+                        </div>
+                        <div>
+                            <label for="manual-end-time" class="block text-[11px] text-slate-400 mb-1">Hora Salida (24h)</label>
+                            <input type="time" id="manual-end-time" step="1" onchange="updateManualShiftPreview()"
+                                class="w-full bg-slate-900 border border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2.5 text-xs font-mono text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observación / Motivo -->
+                <div>
+                    <label for="manual-shift-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Observación / Motivo <span class="text-slate-500 font-normal lowercase">(opcional)</span>
+                    </label>
+                    <input type="text" id="manual-shift-note" placeholder="Ej: Ingreso manual por olvido de marcación"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none">
+                </div>
+
+                <!-- Vista Previa del Cálculo en Tiempo Real -->
+                <div id="manual-preview-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vista Previa del Cálculo</span>
+                        <span id="manual-preview-type-badge" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300">
+                            --
+                        </span>
+                    </div>
+                    <div id="manual-preview-error" class="hidden text-xs text-rose-400 font-medium flex items-center gap-1.5">
+                        <i class="ph-bold ph-warning-circle"></i>
+                        <span>La fecha/hora de salida debe ser posterior a la de entrada.</span>
+                    </div>
+                    <div id="manual-preview-details" class="grid grid-cols-3 gap-2 pt-1 text-xs">
+                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                            <span class="text-[10px] text-slate-400 block">Duración</span>
+                            <strong id="manual-preview-hhmm" class="font-mono text-sm text-white">00:00</strong>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                            <span class="text-[10px] text-slate-400 block">Horas Decimales</span>
+                            <strong id="manual-preview-decimal" class="font-mono text-sm text-emerald-400">0.00 hrs</strong>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5">
+                            <span class="text-[10px] text-slate-400 block">Cruce Días</span>
+                            <strong id="manual-preview-days" class="text-xs text-slate-200">--</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie Modal -->
+            <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900 flex justify-end gap-2.5">
+                <button onclick="closeManualShiftModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="btn-save-manual-shift" onclick="saveManualOrEditedShift()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5">
+                    <i class="ph-bold ph-floppy-disk text-base"></i>
+                    <span id="btn-save-manual-text">Guardar Turno</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA JAVASCRIPT DE LA APLICACIÓN + PWA (ÍCONOS Y SERVICE WORKER)
+    ====================================================================== -->
+    <script>
+        // Equipo de 5 trabajadores (cada nombre corresponde a su pestaña en Google Sheets)
+        const WORKERS = [
+            {
+                id: 'daniel-moreno',
+                name: 'Daniel Moreno',
+                initials: 'DM',
+                avatarClass: 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+            },
+            {
+                id: 'jhonn-samilla',
+                name: 'Jhonn Samilla',
+                initials: 'JS',
+                avatarClass: 'bg-sky-500/15 text-sky-400 border-sky-500/40'
+            },
+            {
+                id: 'carlos-solorzano',
+                name: 'Carlos Solorzano',
+                initials: 'CS',
+                avatarClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
+            },
+            {
+                id: 'jaime-ravanal',
+                name: 'Jaime Ravanal',
+                initials: 'JR',
+                avatarClass: 'bg-purple-500/15 text-purple-400 border-purple-500/40'
+            },
+            {
+                id: 'fabian-sanhueza',
+                name: 'Fabian Sanhueza',
+                initials: 'FS',
+                avatarClass: 'bg-rose-500/15 text-rose-400 border-rose-500/40'
+            }
+        ];
+
+        // Claves de almacenamiento en localStorage
+        const STORAGE_KEYS = {
+            ACTIVE_SHIFTS_MAP: 'overtime_active_shifts_v4',
+            HISTORY: 'overtime_history_v4',
+            CLOSED_BATCHES: 'overtime_closed_batches_v4',
+            WEBHOOK_URL: 'overtime_sheets_url_v1'
+        };
+
+        // URL predeterminada de Google Apps Script vinculada a la planilla
+        const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxvD1M3PTSUYRzLEtZMX3DwwGig3Rf16DtzQsoL9t0rpSqzh83wgFAtdOUJPLtJuYBy/exec';
+        const GOOGLE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1Ccia_9W-pQrH-DANuomkeYjKyjKt3VDRJ_C3XEdjrVk/edit';
+
+        // Estado global de la aplicación
+        let activeShiftsMap = {};
+        let shiftHistory = [];
+        let closedBatches = [];
+        let webhookUrl = DEFAULT_WEBHOOK_URL;
+        let selectedWorkerId = null;
+        let currentHistoryFilter = 'open';
+        let pendingDeleteId = null;
+        let manualModalState = { mode: 'create', recordId: null };
+        let deferredInstallPrompt = null;
+
+        // =====================================================================
+        // SOPORTE PWA ANDROID (ÍCONO APP + SERVICE WORKER + BOTÓN INSTALAR)
+        // =====================================================================
+        function initPWAFeatures() {
+            // 1. Registrar Service Worker para instalación en Chrome Android
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
+                    console.warn('Service Worker no registrado:', err);
+                });
+            }
+
+            // 2. Generar ícono dinámico desde el logo de Maqpack por si no suben PNGs sueltos
+            generateDynamicAppIcons();
+
+            // 3. Capturar evento de instalación nativa en Chrome Android
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) {
+                    installBtn.classList.remove('hidden');
+                    installBtn.classList.add('flex');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Aplicación instalada en tu pantalla de inicio', 'success');
+            });
+        }
+
+        function triggerInstallPWA() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(() => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) installBtn.classList.add('hidden');
+            });
+        }
+
+        function generateDynamicAppIcons() {
+            const logoImg = document.getElementById('maqpack-logo-src');
+            if (!logoImg) return;
+
+            const buildIcon = (size) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Fondo blanco limpio con borde redondeado y franja tricolor Maqpack
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                const stripeH = Math.round(size * 0.06);
+                ctx.fillStyle = '#1cc601';
+                ctx.fillRect(0, 0, size * 0.4, stripeH);
+                ctx.fillStyle = '#407db3';
+                ctx.fillRect(size * 0.4, 0, size * 0.35, stripeH);
+                ctx.fillStyle = '#fe6b3f';
+                ctx.fillRect(size * 0.75, 0, size * 0.25, stripeH);
+
+                // Dibujar logo centrado
+                const pad = size * 0.12;
+                const availW = size - pad * 2;
+                const ratio = (logoImg.naturalHeight || 85) / (logoImg.naturalWidth || 360);
+                const drawH = availW * ratio;
+                const drawY = (size - drawH) / 2 - size * 0.04;
+                ctx.drawImage(logoImg, pad, drawY, availW, drawH);
+
+                // Subtítulo "HORAS EXTRAS" abajo
+                ctx.fillStyle = '#2b6199';
+                ctx.font = `800 ${Math.round(size * 0.085)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('HORAS EXTRAS', size / 2, size * 0.84);
+
+                return canvas.toDataURL('image/png');
+            };
+
+            const applyIcons = () => {
+                try {
+                    const icon192 = buildIcon(192);
+                    const icon512 = buildIcon(512);
+                    const fav = document.querySelector('link[rel="icon"]');
+                    const apple = document.querySelector('link[rel="apple-touch-icon"]');
+                    if (fav) fav.href = icon192;
+                    if (apple) apple.href = icon512;
+                } catch (e) {
+                    console.warn('Error generando ícono dinámico:', e);
+                }
+            };
+
+            if (logoImg.complete) {
+                applyIcons();
+            } else {
+                logoImg.onload = applyIcons;
+            }
+        }
+
+        // Inicialización al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            initPWAFeatures();
+            loadStateFromStorage();
+            updateClocksAndTimers();
+            setInterval(updateClocksAndTimers, 1000);
+            renderApp();
+            updateSyncIndicator();
+            syncFromGoogleSheets(false);
+        });
+
+        // =====================================================================
+        // GESTIÓN DE ESTADO LOCAL (localStorage)
+        // =====================================================================
+        function loadStateFromStorage() {
+            try {
+                const rawActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_SHIFTS_MAP);
+                if (rawActive) activeShiftsMap = JSON.parse(rawActive) || {};
+
+                const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                if (rawHistory) shiftHistory = JSON.parse(rawHistory) || [];
+
+                const rawBatches = localStorage.getItem(STORAGE_KEYS.CLOSED_BATCHES);
+                if (rawBatches) closedBatches = JSON.parse(rawBatches) || [];
+
+                const savedUrl = localStorage.getItem(STORAGE_KEYS.WEBHOOK_URL);
+                if (savedUrl) {
+                    webhookUrl = savedUrl;
+                } else {
+                    webhookUrl = DEFAULT_WEBHOOK_URL;
+                    localStorage.setItem(STORAGE_KEYS.WEBHOOK_URL, webhookUrl);
+                }
+            } catch (e) {
+                console.error('Error cargando estado local:', e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_SHIFTS_MAP, JSON.stringify(activeShiftsMap));
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(shiftHistory));
+                localStorage.setItem(STORAGE_KEYS.CLOSED_BATCHES, JSON.stringify(closedBatches));
+            } catch (e) {
+                console.error('Error guardando estado local:', e);
+            }
+        }
+
+        function updateSyncIndicator() {
+            const dot = document.getElementById('sync-indicator-dot');
+            const text = document.getElementById('sync-indicator-text');
+            if (!dot || !text) return;
+
+            if (webhookUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                text.textContent = 'Conectado a Google Sheets';
+                text.className = 'text-emerald-400 font-medium truncate';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
+                text.textContent = 'Sin vincular a Sheets';
+                text.className = 'text-slate-400 truncate';
+            }
+        }
+
+        // =====================================================================
+        // SINCRONIZACIÓN BIDIRECCIONAL DESDE GOOGLE SHEETS (doGet)
+        // =====================================================================
+        async function syncFromGoogleSheets(showFeedback = true) {
+            if (!webhookUrl) {
+                if (showFeedback) {
+                    showToast('No hay conexión configurada con Google Sheets.', 'warning');
+                }
+                return;
+            }
+
+            const icon = document.getElementById('sync-sheets-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            try {
+                const response = await fetch(`${webhookUrl}?action=get_all&_t=${Date.now()}`, {
+                    method: 'GET'
+                });
+                const result = await response.json();
+
+                if (result && result.status === 'ok') {
+                    const pendingLocalRecords = shiftHistory.filter(r => !r.synced);
+                    const pendingLocalBatches = closedBatches.filter(b => !b.synced);
+
+                    const sheetRecords = (result.records || []).map(r => {
+                        const workerObj = WORKERS.find(w => w.name === r.trabajador);
+                        return {
+                            ...r,
+                            workerId: workerObj ? workerObj.id : r.trabajador.toLowerCase().replace(/\s+/g, '-')
+                        };
+                    });
+
+                    const sheetBatches = (result.batches || []).map(b => {
+                        const workerObj = WORKERS.find(w => w.name === b.trabajador);
+                        return {
+                            ...b,
+                            workerId: workerObj ? workerObj.id : b.trabajador.toLowerCase().replace(/\s+/g, '-')
+                        };
+                    });
+
+                    const sheetRecordIds = new Set(sheetRecords.map(r => r.id));
+                    const sheetBatchIds = new Set(sheetBatches.map(b => b.id));
+
+                    shiftHistory = [
+                        ...pendingLocalRecords.filter(r => !sheetRecordIds.has(r.id)),
+                        ...sheetRecords
+                    ];
+                    closedBatches = [
+                        ...pendingLocalBatches.filter(b => !sheetBatchIds.has(b.id)),
+                        ...sheetBatches
+                    ];
+
+                    saveStateToStorage();
+                    renderApp();
+                    if (showFeedback) {
+                        showToast('Sincronizado con Google Sheets correctamente', 'success');
+                    }
+                } else if (showFeedback) {
+                    showToast('No se pudieron leer datos desde Google Sheets', 'warning');
+                }
+            } catch (err) {
+                console.error('Error sincronizando desde Sheets:', err);
+                if (showFeedback) {
+                    showToast('Error de red al consultar Google Sheets', 'error');
+                }
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        // =====================================================================
+        // NAVEGACIÓN: HOME <-> PERFIL DE TRABAJADOR
+        // =====================================================================
+        function goToHome() {
+            selectedWorkerId = null;
+            document.getElementById('view-worker').classList.add('hidden');
+            document.getElementById('view-worker').classList.remove('flex');
+            document.getElementById('view-home').classList.remove('hidden');
+
+            document.getElementById('btn-back-home').classList.add('hidden');
+            document.getElementById('btn-back-home').classList.remove('flex');
+            document.getElementById('header-brand').classList.remove('hidden');
+
+            renderHomeWorkersGrid();
+        }
+
+        function selectWorker(workerId) {
+            const worker = WORKERS.find(w => w.id === workerId);
+            if (!worker) return;
+
+            selectedWorkerId = workerId;
+            currentHistoryFilter = 'open';
+
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-worker').classList.remove('hidden');
+            document.getElementById('view-worker').classList.add('flex');
+
+            document.getElementById('btn-back-home').classList.remove('hidden');
+            document.getElementById('btn-back-home').classList.add('flex');
+            document.getElementById('header-brand').classList.add('hidden');
+
+            const avatar = document.getElementById('worker-avatar');
+            avatar.textContent = worker.initials;
+            avatar.className = `w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-xl tracking-tight border shrink-0 shadow-lg ${worker.avatarClass}`;
+
+            document.getElementById('worker-full-name').textContent = worker.name;
+            document.getElementById('worker-sheet-badge').textContent = worker.name;
+            document.getElementById('history-worker-name').textContent = worker.name;
+
+            const activeShift = activeShiftsMap[workerId];
+            document.getElementById('shift-note').value = activeShift ? (activeShift.note || '') : '';
+
+            renderWorkerPanel();
+            updateClocksAndTimers();
+        }
+
+        // =====================================================================
+        // REGLA DE NEGOCIO: HORA EXTRA NORMAL VS HORA EXTRA ORDINARIA
+        // =====================================================================
+        function classifyOvertimeBlock(startDate, endDate) {
+            const startDay = startDate.getDay();
+            const endDay = endDate.getDay();
+            const isSundayInvolved = (startDay === 0) || (endDay === 0) || (startDay === 6 && endDay === 0);
+
+            if (isSundayInvolved) {
+                return {
+                    isOrdinaria: true,
+                    tipoHora: 'Hora Extra Ordinaria',
+                    badgeText: 'HE ORDINARIA (DOM / SÁB→DOM)',
+                    badgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                };
+            }
+
+            return {
+                isOrdinaria: false,
+                tipoHora: 'Hora Extra Normal',
+                badgeText: 'HE NORMAL (MISMO SÁBADO)',
+                badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+            };
+        }
+
+        function getDayShortName(date) {
+            const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            return days[date.getDay()];
+        }
+
+        // =====================================================================
+        // RELOJ EN VIVO Y CRONÓMETROS ACTIVOS
+        // =====================================================================
+        function updateClocksAndTimers() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-CL', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            const timeStr = now.toTimeString().split(' ')[0];
+            const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+            const dayLabel = now.getDay() === 0 ? 'DOMINGO (ORDINARIA)' : (now.getDay() === 6 ? 'SÁBADO (NORMAL)' : 'DÍA HÁBIL');
+
+            const homeDateEl = document.getElementById('home-live-date');
+            const homeClockEl = document.getElementById('home-live-clock');
+            const homeDayBadge = document.getElementById('home-day-badge');
+            if (homeDateEl) homeDateEl.textContent = dateStr;
+            if (homeClockEl) homeClockEl.textContent = timeStr;
+            if (homeDayBadge) {
+                homeDayBadge.textContent = dayLabel;
+                homeDayBadge.className = `ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                    now.getDay() === 0 ? 'bg-purple-500/25 text-purple-300' : (isWeekend ? 'bg-amber-500/25 text-amber-300' : 'bg-slate-700 text-slate-300')
+                }`;
+            }
+
+            WORKERS.forEach(w => {
+                const miniTimerEl = document.getElementById(`home-timer-${w.id}`);
+                const active = activeShiftsMap[w.id];
+                if (miniTimerEl && active) {
+                    const elapsed = Math.max(0, now.getTime() - active.startTimestamp);
+                    miniTimerEl.textContent = formatDurationHMS(elapsed);
+                }
+            });
+
+            if (selectedWorkerId) {
+                const liveDateEl = document.getElementById('live-date');
+                const liveClockEl = document.getElementById('live-clock');
+                const dayBadgeEl = document.getElementById('day-badge');
+                if (liveDateEl) liveDateEl.textContent = dateStr;
+                if (liveClockEl) liveClockEl.textContent = timeStr;
+                if (dayBadgeEl) {
+                    dayBadgeEl.textContent = dayLabel;
+                    dayBadgeEl.className = `px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        now.getDay() === 0 ? 'bg-purple-500/25 text-purple-300' : (isWeekend ? 'bg-amber-500/25 text-amber-300' : 'bg-slate-700 text-slate-300')
+                    }`;
+                }
+
+                const activeShift = activeShiftsMap[selectedWorkerId];
+                if (activeShift) {
+                    const startDate = new Date(activeShift.startTimestamp);
+                    const elapsedMs = Math.max(0, now.getTime() - activeShift.startTimestamp);
+                    document.getElementById('active-timer').textContent = formatDurationHMS(elapsedMs);
+
+                    const classification = classifyOvertimeBlock(startDate, now);
+                    const indicatorBox = document.getElementById('active-rate-indicator');
+                    const rateLabel = document.getElementById('active-rate-label');
+                    const rateBadge = document.getElementById('active-rate-badge');
+
+                    if (classification.isOrdinaria) {
+                        indicatorBox.className = 'px-3.5 py-2.5 rounded-lg border border-purple-500/40 bg-purple-950/40 text-xs font-semibold flex items-center justify-between gap-2 text-purple-200';
+                        rateLabel.innerHTML = `<i class="ph-bold ph-moon-stars text-purple-400"></i> Clasificando como Hora Extra Ordinaria`;
+                        rateBadge.textContent = 'HE ORDINARIA';
+                        rateBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-500/30 text-purple-200 shrink-0';
+                    } else {
+                        indicatorBox.className = 'px-3.5 py-2.5 rounded-lg border border-amber-500/40 bg-amber-950/35 text-xs font-semibold flex items-center justify-between gap-2 text-amber-200';
+                        rateLabel.innerHTML = `<i class="ph-bold ph-sun text-amber-400"></i> Clasificando como Hora Extra Normal`;
+                        rateBadge.textContent = 'HE NORMAL';
+                        rateBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/30 text-amber-200 shrink-0';
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // ENTRADA Y SALIDA DE TURNO (CLOCK IN / CLOCK OUT)
+        // =====================================================================
+        function handleNoteInput() {
+            if (!selectedWorkerId) return;
+            if (activeShiftsMap[selectedWorkerId]) {
+                activeShiftsMap[selectedWorkerId].note = document.getElementById('shift-note').value;
+                saveStateToStorage();
+            }
+        }
+
+        function handleClockIn() {
+            if (!selectedWorkerId) return;
+            if (activeShiftsMap[selectedWorkerId]) {
+                showToast('Ya tienes un turno activo en curso.', 'warning');
+                return;
+            }
+
+            const now = new Date();
+            const note = document.getElementById('shift-note').value.trim();
+
+            activeShiftsMap[selectedWorkerId] = {
+                startTimestamp: now.getTime(),
+                fechaEntrada: formatDateYYYYMMDD(now),
+                horaEntrada: now.toTimeString().split(' ')[0],
+                note: note
+            };
+
+            saveStateToStorage();
+            renderApp();
+            updateClocksAndTimers();
+            showToast('Entrada registrada. Cronómetro iniciado.', 'success');
+        }
+
+        async function handleClockOut() {
+            if (!selectedWorkerId) return;
+            const activeShift = activeShiftsMap[selectedWorkerId];
+            if (!activeShift) {
+                showToast('No hay ningún turno activo para cerrar.', 'warning');
+                return;
+            }
+
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+            const startDate = new Date(activeShift.startTimestamp);
+            const endDate = new Date();
+            const durationMs = Math.max(60000, endDate.getTime() - startDate.getTime());
+            const totalHours = Number((durationMs / 3600000).toFixed(2));
+            const classification = classifyOvertimeBlock(startDate, endDate);
+            const noteInput = document.getElementById('shift-note').value.trim();
+
+            const record = {
+                id: 'TRN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                workerId: worker.id,
+                trabajador: worker.name,
+                fechaEntrada: activeShift.fechaEntrada,
+                horaEntrada: activeShift.horaEntrada,
+                fechaSalida: formatDateYYYYMMDD(endDate),
+                horaSalida: endDate.toTimeString().split(' ')[0],
+                durationMs: durationMs,
+                duracionHHMM: formatDurationHM(durationMs),
+                tipoHora: classification.tipoHora,
+                horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
+                horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
+                totalHoras: totalHours,
+                observacion: noteInput || activeShift.note || 'Turno Extra',
+                estadoCierre: 'ABIERTO',
+                editedManually: false,
+                synced: false
+            };
+
+            delete activeShiftsMap[selectedWorkerId];
+            shiftHistory.unshift(record);
+            document.getElementById('shift-note').value = '';
+            saveStateToStorage();
+            renderApp();
+
+            showToast(`Salida registrada (${totalHours.toFixed(2)} hrs - ${classification.tipoHora})`, 'success');
+            await sendRecordToGoogleSheets(record);
+        }
+
+        async function sendRecordToGoogleSheets(record) {
+            if (!webhookUrl) {
+                showToast('No hay URL de Google Sheets disponible.', 'warning');
+                return;
+            }
+
+            try {
+                const payload = {
+                    action: 'registrar_turno',
+                    id: record.id,
+                    trabajador: record.trabajador,
+                    fechaEntrada: record.fechaEntrada,
+                    horaEntrada: record.horaEntrada,
+                    fechaSalida: record.fechaSalida,
+                    horaSalida: record.horaSalida,
+                    tipoHora: record.tipoHora,
+                    horasExtrasNormales: record.horasExtrasNormales,
+                    horasExtrasOrdinarias: record.horasExtrasOrdinarias,
+                    totalHoras: record.totalHoras,
+                    duracionHHMM: record.duracionHHMM,
+                    observacion: record.editedManually
+                        ? `${record.observacion} [EDITADO MANUALMENTE]`
+                        : record.observacion,
+                    estado: record.estadoCierre || 'ABIERTO'
+                };
+
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                record.synced = true;
+                saveStateToStorage();
+                renderApp();
+            } catch (err) {
+                console.error('Error enviando registro a Sheets:', err);
+                showToast('Guardado localmente, pero falló el envío a Google Sheets.', 'warning');
+            }
+        }
+
+        async function retrySyncRecord(recordId) {
+            const record = shiftHistory.find(r => r.id === recordId);
+            if (!record) return;
+            showToast('Reintentando sincronización con Google Sheets...', 'info');
+            await sendRecordToGoogleSheets(record);
+        }
+
+        // =====================================================================
+        // CORTE / CIERRE MENSUAL INDIVIDUAL
+        // =====================================================================
+        function getDefaultPeriodName() {
+            const now = new Date();
+            const monthName = now.toLocaleDateString('es-CL', { month: 'long' });
+            return `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${now.getFullYear()}`;
+        }
+
+        function openWorkerCloseModal() {
+            if (!selectedWorkerId) return;
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+            const openRecords = shiftHistory.filter(r => r.workerId === selectedWorkerId && r.estadoCierre === 'ABIERTO');
+
+            if (openRecords.length === 0) {
+                showToast('No hay turnos abiertos para cerrar en este trabajador.', 'warning');
+                return;
+            }
+
+            const totalNormal = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0);
+            const totalOrdinaria = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0);
+            const totalGeneral = totalNormal + totalOrdinaria;
+
+            document.getElementById('close-modal-title').textContent = `Corte Mensual — ${worker.name}`;
+            document.getElementById('close-modal-subtitle').textContent = `Pestaña Google Sheets: ${worker.name}`;
+            document.getElementById('close-period-label').value = getDefaultPeriodName();
+            document.getElementById('close-summary-count').textContent = openRecords.length;
+            document.getElementById('close-summary-normal').textContent = `${totalNormal.toFixed(2)} hrs`;
+            document.getElementById('close-summary-ordinaria').textContent = `${totalOrdinaria.toFixed(2)} hrs`;
+            document.getElementById('close-summary-total').textContent = `${totalGeneral.toFixed(2)} hrs`;
+
+            const modal = document.getElementById('close-cycle-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCycleModal() {
+            const modal = document.getElementById('close-cycle-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function executeCycleClose() {
+            if (!selectedWorkerId) return;
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+            const openRecords = shiftHistory.filter(r => r.workerId === selectedWorkerId && r.estadoCierre === 'ABIERTO');
+
+            if (openRecords.length === 0) {
+                closeCycleModal();
+                return;
+            }
+
+            const periodLabel = document.getElementById('close-period-label').value.trim() || getDefaultPeriodName();
+            const totalNormal = Number(openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0).toFixed(2));
+            const totalOrdinaria = Number(openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0).toFixed(2));
+            const totalGeneral = Number((totalNormal + totalOrdinaria).toFixed(2));
+            const totalMs = openRecords.reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
+            const batchId = 'CIERRE-' + Date.now();
+            const fechaCierre = formatDateYYYYMMDD(new Date());
+
+            openRecords.forEach(r => {
+                r.estadoCierre = 'CERRADO';
+                r.batchId = batchId;
+            });
+
+            const batch = {
+                id: batchId,
+                workerId: worker.id,
+                trabajador: worker.name,
+                periodo: periodLabel,
+                fechaCierre: fechaCierre,
+                cantidadTurnos: openRecords.length,
+                horasExtrasNormales: totalNormal,
+                horasExtrasOrdinarias: totalOrdinaria,
+                totalHoras: totalGeneral,
+                duracionTotalHHMM: formatDurationHM(totalMs),
+                synced: false
+            };
+
+            closedBatches.unshift(batch);
+            saveStateToStorage();
+            closeCycleModal();
+            setHistoryFilter('closed');
+            renderApp();
+
+            showToast(`Corte "${periodLabel}" realizado (${totalGeneral.toFixed(2)} hrs). Contadores reiniciados.`, 'success');
+            await sendCloseBatchToGoogleSheets(batch);
+        }
+
+        async function sendCloseBatchToGoogleSheets(batch) {
+            if (!webhookUrl) {
+                showToast('No hay URL de Google Sheets disponible.', 'warning');
+                return;
+            }
+
+            try {
+                const payload = {
+                    action: 'cierre_mensual',
+                    id: batch.id,
+                    trabajador: batch.trabajador,
+                    periodo: batch.periodo,
+                    fechaCierre: batch.fechaCierre,
+                    cantidadTurnos: batch.cantidadTurnos,
+                    horasExtrasNormales: batch.horasExtrasNormales,
+                    horasExtrasOrdinarias: batch.horasExtrasOrdinarias,
+                    totalHoras: batch.totalHoras,
+                    duracionTotalHHMM: batch.duracionTotalHHMM
+                };
+
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                batch.synced = true;
+                saveStateToStorage();
+                renderApp();
+            } catch (err) {
+                console.error('Error enviando cierre mensual a Sheets:', err);
+                showToast('Cierre guardado localmente, pero falló el envío a Google Sheets.', 'warning');
+            }
+        }
+
+        async function retrySyncBatch(batchId) {
+            const batch = closedBatches.find(b => b.id === batchId);
+            if (!batch) return;
+            showToast('Reintentando envío del cierre mensual...', 'info');
+            await sendCloseBatchToGoogleSheets(batch);
+        }
+
+        // =====================================================================
+        // MODAL: INGRESO MANUAL / EDICIÓN / CIERRE DE TURNO ACTIVO
+        // =====================================================================
+        function openManualShiftModal(mode, recordId = null) {
+            if (!selectedWorkerId) return;
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+            manualModalState = { mode, recordId };
+
+            const titleEl = document.getElementById('manual-modal-title');
+            const subtitleEl = document.getElementById('manual-modal-subtitle');
+            const warningEl = document.getElementById('manual-edit-sheets-warning');
+            const saveBtnText = document.getElementById('btn-save-manual-text');
+
+            const now = new Date();
+            const todayStr = formatDateYYYYMMDD(now);
+            const nowTimeStr = now.toTimeString().split(' ')[0];
+
+            warningEl.classList.add('hidden');
+            subtitleEl.textContent = `Trabajador: ${worker.name}`;
+
+            if (mode === 'create') {
+                titleEl.textContent = 'Ingreso Manual de Turno';
+                saveBtnText.textContent = 'Guardar Turno Manual';
+                document.getElementById('manual-start-date').value = todayStr;
+                document.getElementById('manual-start-time').value = '08:00:00';
+                document.getElementById('manual-end-date').value = todayStr;
+                document.getElementById('manual-end-time').value = nowTimeStr;
+                document.getElementById('manual-shift-note').value = '';
+            } else if (mode === 'close_active') {
+                const active = activeShiftsMap[selectedWorkerId];
+                if (!active) return;
+                titleEl.textContent = 'Cerrar Turno Activo con Hora Manual';
+                saveBtnText.textContent = 'Cerrar y Guardar Turno';
+                document.getElementById('manual-start-date').value = active.fechaEntrada;
+                document.getElementById('manual-start-time').value = active.horaEntrada;
+                document.getElementById('manual-end-date').value = todayStr;
+                document.getElementById('manual-end-time').value = nowTimeStr;
+                document.getElementById('manual-shift-note').value = active.note || document.getElementById('shift-note').value.trim();
+            } else if (mode === 'edit') {
+                const record = shiftHistory.find(r => r.id === recordId);
+                if (!record) return;
+                titleEl.textContent = 'Editar Registro de Turno';
+                saveBtnText.textContent = 'Actualizar Turno';
+                document.getElementById('manual-start-date').value = record.fechaEntrada;
+                document.getElementById('manual-start-time').value = record.horaEntrada;
+                document.getElementById('manual-end-date').value = record.fechaSalida;
+                document.getElementById('manual-end-time').value = record.horaSalida;
+                document.getElementById('manual-shift-note').value = record.observacion || '';
+
+                if (record.synced) {
+                    warningEl.classList.remove('hidden');
+                }
+            }
+
+            updateManualShiftPreview();
+            const modal = document.getElementById('manual-shift-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeManualShiftModal() {
+            const modal = document.getElementById('manual-shift-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function parseLocalDateTime(dateStr, timeStr) {
+            if (!dateStr || !timeStr) return null;
+            const normalizedTime = timeStr.length === 5 ? `${timeStr}:00` : timeStr;
+            const dt = new Date(`${dateStr}T${normalizedTime}`);
+            return isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function updateManualShiftPreview() {
+            const startDt = parseLocalDateTime(
+                document.getElementById('manual-start-date').value,
+                document.getElementById('manual-start-time').value
+            );
+            const endDt = parseLocalDateTime(
+                document.getElementById('manual-end-date').value,
+                document.getElementById('manual-end-time').value
+            );
+
+            const errorEl = document.getElementById('manual-preview-error');
+            const detailsEl = document.getElementById('manual-preview-details');
+            const badgeEl = document.getElementById('manual-preview-type-badge');
+            const saveBtn = document.getElementById('btn-save-manual-shift');
+
+            if (!startDt || !endDt || endDt.getTime() <= startDt.getTime()) {
+                errorEl.classList.remove('hidden');
+                detailsEl.classList.add('opacity-40');
+                badgeEl.textContent = 'INVÁLIDO';
+                badgeEl.className = 'px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300';
+                saveBtn.disabled = true;
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            detailsEl.classList.remove('opacity-40');
+            saveBtn.disabled = false;
+
+            const durationMs = endDt.getTime() - startDt.getTime();
+            const totalHours = Number((durationMs / 3600000).toFixed(2));
+            const classification = classifyOvertimeBlock(startDt, endDt);
+
+            badgeEl.textContent = classification.badgeText;
+            badgeEl.className = `px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${classification.badgeClass}`;
+            document.getElementById('manual-preview-hhmm').textContent = formatDurationHM(durationMs);
+            document.getElementById('manual-preview-decimal').textContent = `${totalHours.toFixed(2)} hrs`;
+            document.getElementById('manual-preview-days').textContent = `${getDayShortName(startDt)} → ${getDayShortName(endDt)}`;
+        }
+
+        async function saveManualOrEditedShift() {
+            if (!selectedWorkerId) return;
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+
+            const startDateStr = document.getElementById('manual-start-date').value;
+            const startTimeRaw = document.getElementById('manual-start-time').value;
+            const endDateStr = document.getElementById('manual-end-date').value;
+            const endTimeRaw = document.getElementById('manual-end-time').value;
+
+            const startDt = parseLocalDateTime(startDateStr, startTimeRaw);
+            const endDt = parseLocalDateTime(endDateStr, endTimeRaw);
+
+            if (!startDt || !endDt || endDt.getTime() <= startDt.getTime()) {
+                showToast('Revisa las fechas y horas ingresadas.', 'error');
+                return;
+            }
+
+            const startTimeStr = startTimeRaw.length === 5 ? `${startTimeRaw}:00` : startTimeRaw;
+            const endTimeStr = endTimeRaw.length === 5 ? `${endTimeRaw}:00` : endTimeRaw;
+            const durationMs = endDt.getTime() - startDt.getTime();
+            const totalHours = Number((durationMs / 3600000).toFixed(2));
+            const classification = classifyOvertimeBlock(startDt, endDt);
+            const noteVal = document.getElementById('manual-shift-note').value.trim();
+
+            let recordToSync = null;
+
+            if (manualModalState.mode === 'edit' && manualModalState.recordId) {
+                const idx = shiftHistory.findIndex(r => r.id === manualModalState.recordId);
+                if (idx !== -1) {
+                    const existing = shiftHistory[idx];
+                    shiftHistory[idx] = {
+                        ...existing,
+                        fechaEntrada: startDateStr,
+                        horaEntrada: startTimeStr,
+                        fechaSalida: endDateStr,
+                        horaSalida: endTimeStr,
+                        durationMs: durationMs,
+                        duracionHHMM: formatDurationHM(durationMs),
+                        tipoHora: classification.tipoHora,
+                        horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
+                        horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
+                        totalHoras: totalHours,
+                        observacion: noteVal || existing.observacion || 'Turno Extra',
+                        editedManually: true,
+                        synced: false
+                    };
+                    recordToSync = shiftHistory[idx];
+                    showToast('Registro actualizado correctamente', 'success');
+                }
+            } else {
+                if (manualModalState.mode === 'close_active') {
+                    delete activeShiftsMap[selectedWorkerId];
+                    document.getElementById('shift-note').value = '';
+                }
+
+                const newRecord = {
+                    id: 'TRN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    workerId: worker.id,
+                    trabajador: worker.name,
+                    fechaEntrada: startDateStr,
+                    horaEntrada: startTimeStr,
+                    fechaSalida: endDateStr,
+                    horaSalida: endTimeStr,
+                    durationMs: durationMs,
+                    duracionHHMM: formatDurationHM(durationMs),
+                    tipoHora: classification.tipoHora,
+                    horasExtrasNormales: classification.isOrdinaria ? 0 : totalHours,
+                    horasExtrasOrdinarias: classification.isOrdinaria ? totalHours : 0,
+                    totalHoras: totalHours,
+                    observacion: noteVal || (manualModalState.mode === 'close_active' ? 'Cierre Manual de Turno' : 'Ingreso Manual'),
+                    estadoCierre: 'ABIERTO',
+                    editedManually: false,
+                    synced: false
+                };
+
+                shiftHistory.unshift(newRecord);
+                recordToSync = newRecord;
+                showToast(`Turno guardado (${totalHours.toFixed(2)} hrs - ${classification.tipoHora})`, 'success');
+            }
+
+            saveStateToStorage();
+            closeManualShiftModal();
+            renderApp();
+
+            if (webhookUrl && recordToSync) {
+                await sendManualOrEditedShiftToSheets(recordToSync);
+            }
+        }
+
+        async function sendManualOrEditedShiftToSheets(record) {
+            await sendRecordToGoogleSheets(record);
+        }
+
+        // =====================================================================
+        // RENDERIZADO DE UI (HOME Y PANEL INDIVIDUAL)
+        // =====================================================================
+        function renderApp() {
+            renderHomeWorkersGrid();
+            if (selectedWorkerId) {
+                renderWorkerPanel();
+            }
+        }
+
+        function renderHomeWorkersGrid() {
+            const grid = document.getElementById('workers-grid');
+            if (!grid) return;
+
+            grid.innerHTML = WORKERS.map(worker => {
+                const active = activeShiftsMap[worker.id];
+                const isWorking = Boolean(active);
+                const elapsed = isWorking ? formatDurationHMS(Math.max(0, Date.now() - active.startTimestamp)) : '00:00:00';
+
+                return `
+                    <button onclick="selectWorker('${worker.id}')" class="group text-left bg-slate-900 hover:bg-slate-850 border ${isWorking ? 'border-emerald-500/50 shadow-lg shadow-emerald-950/30' : 'border-slate-800 hover:border-slate-700'} rounded-2xl p-4 sm:p-5 transition-all active:scale-[0.99] flex items-center justify-between gap-3.5 cursor-pointer">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-base border shrink-0 ${worker.avatarClass}">
+                                ${worker.initials}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-base text-white group-hover:text-amber-300 transition truncate">${escapeHTML(worker.name)}</h4>
+                                ${isWorking ? `
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                            Turno en curso
+                                        </span>
+                                        <span id="home-timer-${worker.id}" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/30 text-emerald-300">${elapsed}</span>
+                                    </div>
+                                ` : `
+                                    <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+                                        Disponible para marcar
+                                    </p>
+                                `}
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-800/80 group-hover:bg-amber-500/20 border border-slate-700/80 group-hover:border-amber-500/40 flex items-center justify-center text-slate-400 group-hover:text-amber-300 transition shrink-0">
+                            <i class="ph-bold ph-caret-right text-base"></i>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setHistoryFilter(filter) {
+            currentHistoryFilter = filter;
+            const tabOpen = document.getElementById('tab-open-cycle');
+            const tabClosed = document.getElementById('tab-closed-cycles');
+            const openContainer = document.getElementById('open-shifts-container');
+            const closedContainer = document.getElementById('closed-batches-container');
+
+            if (filter === 'open') {
+                tabOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950';
+                tabClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+                openContainer.classList.remove('hidden');
+                closedContainer.classList.add('hidden');
+            } else {
+                tabClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-500 text-slate-950';
+                tabOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700';
+                closedContainer.classList.remove('hidden');
+                openContainer.classList.add('hidden');
+            }
+        }
+
+        function renderWorkerPanel() {
+            if (!selectedWorkerId) return;
+
+            const activeShift = activeShiftsMap[selectedWorkerId];
+            const btnClockIn = document.getElementById('btn-clock-in');
+            const btnClockOut = document.getElementById('btn-clock-out');
+            const activeBanner = document.getElementById('active-shift-banner');
+
+            if (activeShift) {
+                btnClockIn.disabled = true;
+                btnClockOut.disabled = false;
+                activeBanner.classList.remove('hidden');
+                const startDate = new Date(activeShift.startTimestamp);
+                document.getElementById('active-start-day').textContent = `${getDayShortName(startDate)} ${activeShift.fechaEntrada}`;
+                document.getElementById('active-start-time').textContent = activeShift.horaEntrada;
+            } else {
+                btnClockIn.disabled = false;
+                btnClockOut.disabled = true;
+                activeBanner.classList.add('hidden');
+            }
+
+            const openRecords = shiftHistory.filter(r => r.workerId === selectedWorkerId && r.estadoCierre === 'ABIERTO');
+            const workerBatches = closedBatches.filter(b => b.workerId === selectedWorkerId);
+
+            const normalHours = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasNormales || 0), 0);
+            const ordinariaHours = openRecords.reduce((acc, r) => acc + Number(r.horasExtrasOrdinarias || 0), 0);
+            const totalHours = normalHours + ordinariaHours;
+
+            const normalMs = openRecords
+                .filter(r => Number(r.horasExtrasNormales || 0) > 0)
+                .reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
+            const ordinariaMs = openRecords
+                .filter(r => Number(r.horasExtrasOrdinarias || 0) > 0)
+                .reduce((acc, r) => acc + Number(r.durationMs || 0), 0);
+
+            document.getElementById('stat-normal-decimal').textContent = `${normalHours.toFixed(2)} hrs`;
+            document.getElementById('stat-normal-hhmm').textContent = `${formatDurationHM(normalMs)} (Mismo Sábado / Hábil)`;
+
+            document.getElementById('stat-ordinaria-decimal').textContent = `${ordinariaHours.toFixed(2)} hrs`;
+            document.getElementById('stat-ordinaria-hhmm').textContent = `${formatDurationHM(ordinariaMs)} (Sáb→Dom / Domingo)`;
+
+            document.getElementById('stat-total-decimal').textContent = `${totalHours.toFixed(2)} hrs`;
+            document.getElementById('stat-total-shifts').textContent = `${openRecords.length} ${openRecords.length === 1 ? 'turno abierto' : 'turnos abiertos'}`;
+
+            document.getElementById('closed-batches-count').textContent = workerBatches.length;
+
+            const tbody = document.getElementById('history-table-body');
+            const emptyState = document.getElementById('empty-history');
+
+            if (openRecords.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.innerHTML = openRecords.map(r => {
+                    const isOrd = r.tipoHora === 'Hora Extra Ordinaria' || Number(r.horasExtrasOrdinarias || 0) > 0;
+                    const typeBadge = isOrd
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">HE Ordinaria</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">HE Normal</span>`;
+
+                    const syncBadge = r.synced
+                        ? `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" title="Sincronizado en Google Sheets"><i class="ph-bold ph-check"></i></span>`
+                        : `<button onclick="retrySyncRecord('${r.id}')" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 cursor-pointer" title="Pendiente — clic para reintentar"><i class="ph-bold ph-cloud-arrow-up"></i></button>`;
+
+                    return `
+                        <tr class="hover:bg-slate-850/60 transition">
+                            <td class="py-3 px-4">
+                                <div class="font-mono text-xs text-white font-semibold">${escapeHTML(r.fechaEntrada)} <span class="text-emerald-400">${escapeHTML(r.horaEntrada)}</span></div>
+                                <div class="font-mono text-xs text-slate-400 mt-0.5">${escapeHTML(r.fechaSalida)} <span class="text-rose-400">${escapeHTML(r.horaSalida)}</span> <span class="text-[11px] text-slate-500">(${escapeHTML(r.duracionHHMM)})</span></div>
+                            </td>
+                            <td class="py-3 px-4">${typeBadge}</td>
+                            <td class="py-3 px-4 font-mono text-xs font-bold ${!isOrd ? 'text-amber-300' : 'text-slate-600'}">
+                                ${Number(r.horasExtrasNormales || 0).toFixed(2)} hrs
+                            </td>
+                            <td class="py-3 px-4 font-mono text-xs font-bold ${isOrd ? 'text-purple-300' : 'text-slate-600'}">
+                                ${Number(r.horasExtrasOrdinarias || 0).toFixed(2)} hrs
+                            </td>
+                            <td class="py-3 px-4 hidden sm:table-cell text-xs text-slate-300 max-w-[180px] truncate" title="${escapeHTML(r.observacion)}">
+                                ${escapeHTML(r.observacion)}
+                                ${r.editedManually ? '<span class="ml-1 text-[10px] font-bold text-sky-400">[Editado]</span>' : ''}
+                            </td>
+                            <td class="py-3 px-4 text-center">${syncBadge}</td>
+                            <td class="py-3 px-3 text-right whitespace-nowrap">
+                                <button onclick="openManualShiftModal('edit', '${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-slate-800 transition cursor-pointer" title="Editar turno">
+                                    <i class="ph-bold ph-pencil-simple text-base"></i>
+                                </button>
+                                <button onclick="askDeleteRecord('${r.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer" title="Eliminar registro">
+                                    <i class="ph-bold ph-trash text-base"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderClosedBatchesList(workerBatches);
+        }
+
+        function renderClosedBatchesList(batches) {
+            const container = document.getElementById('closed-batches-container');
+            if (!container) return;
+
+            if (batches.length === 0) {
+                container.innerHTML = `
+                    <div class="py-8 text-center">
+                        <div class="w-11 h-11 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto mb-2.5 text-slate-500">
+                            <i class="ph ph-archive text-xl"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-300">Aún no hay cierres mensuales registrados</p>
+                        <p class="text-xs text-slate-500 mt-1">Usa el botón "Hacer Corte / Cierre Mensual" al finalizar el mes.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = batches.map(b => `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                Cierre Mensual
+                            </span>
+                            <span class="text-xs font-mono text-slate-400">${escapeHTML(b.fechaCierre)}</span>
+                        </div>
+                        <h4 class="font-bold text-base text-white mt-1">${escapeHTML(b.periodo)}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">
+                            ${b.cantidadTurnos} turnos &bull;
+                            <span class="text-amber-300 font-mono">Normal: ${Number(b.horasExtrasNormales).toFixed(2)}h</span> &bull;
+                            <span class="text-purple-300 font-mono">Ordinaria: ${Number(b.horasExtrasOrdinarias).toFixed(2)}h</span> &bull;
+                            <strong class="text-emerald-400 font-mono">Total: ${Number(b.totalHoras).toFixed(2)}h</strong>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-center">
+                        ${b.synced
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold"><i class="ph-bold ph-check"></i> En Sheets</span>`
+                            : `<button onclick="retrySyncBatch('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold cursor-pointer"><i class="ph-bold ph-cloud-arrow-up"></i> Sincronizar</button>`
+                        }
+                        <button onclick="exportBatchCSV('${b.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer" title="Descargar CSV de este cierre">
+                            <i class="ph-bold ph-file-csv text-emerald-400"></i> CSV
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // EXPORTACIÓN CSV INDIVIDUAL Y GLOBAL CON COLUMNAS SEPARADAS
+        // =====================================================================
+        function exportWorkerCSV(mode = 'open') {
+            if (!selectedWorkerId) return;
+            const worker = WORKERS.find(w => w.id === selectedWorkerId);
+            const records = shiftHistory.filter(r => {
+                if (r.workerId !== selectedWorkerId) return false;
+                return mode === 'open' ? r.estadoCierre === 'ABIERTO' : true;
+            });
+
+            if (records.length === 0) {
+                showToast('No hay registros disponibles para exportar en esta vista', 'warning');
+                return;
+            }
+
+            const suffix = mode === 'open' ? 'ciclo_abierto' : 'historico_completo';
+            downloadCSVFile(records, `horas_extras_${worker.id}_${suffix}_${formatDateYYYYMMDD(new Date())}.csv`);
+        }
+
+        function exportBatchCSV(batchId) {
+            const batch = closedBatches.find(b => b.id === batchId);
+            const records = shiftHistory.filter(r => r.batchId === batchId);
+            if (!batch || records.length === 0) {
+                showToast('No se encontraron turnos detallados para este cierre', 'warning');
+                return;
+            }
+            const cleanPeriod = batch.periodo.replace(/[^a-zA-Z0-9_-]/g, '_');
+            downloadCSVFile(records, `cierre_${batch.workerId}_${cleanPeriod}.csv`);
+        }
+
+        function exportAllToCSV() {
+            if (shiftHistory.length === 0) {
+                showToast('No hay registros del equipo para exportar', 'warning');
+                return;
+            }
+            downloadCSVFile(shiftHistory, `horas_extras_equipo_completo_${formatDateYYYYMMDD(new Date())}.csv`);
+        }
+
+        function downloadCSVFile(records, filename) {
+            const headers = [
+                'Trabajador',
+                'Fecha Entrada',
+                'Hora Entrada',
+                'Fecha Salida',
+                'Hora Salida',
+                'Tipo de Hora',
+                'Horas Extras Normales',
+                'Horas Extras Ordinarias',
+                'Total Horas',
+                'Duracion (HH:MM)',
+                'Observacion/Estado'
+            ];
+
+            const rows = records.map(r => [
+                `"${(r.trabajador || '').replace(/"/g, '""')}"`,
+                r.fechaEntrada || '',
+                r.horaEntrada || '',
+                r.fechaSalida || '',
+                r.horaSalida || '',
+                `"${(r.tipoHora || '').replace(/"/g, '""')}"`,
+                String(Number(r.horasExtrasNormales || 0).toFixed(2)).replace('.', ','),
+                String(Number(r.horasExtrasOrdinarias || 0).toFixed(2)).replace('.', ','),
+                String(Number(r.totalHoras || 0).toFixed(2)).replace('.', ','),
+                r.duracionHHMM || '',
+                `"${((r.observacion || 'Turno Extra') + ' [' + (r.estadoCierre || 'ABIERTO') + ']').replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(e => e.join(';'))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Archivo CSV descargado correctamente', 'success');
+        }
+
+        function askDeleteRecord(id) {
+            pendingDeleteId = id;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirm-accept-btn').onclick = async () => {
+                if (pendingDeleteId) {
+                    const targetRecord = shiftHistory.find(item => item.id === pendingDeleteId);
+                    shiftHistory = shiftHistory.filter(item => item.id !== pendingDeleteId);
+                    saveStateToStorage();
+                    renderApp();
+                    showToast('Registro eliminado', 'info');
+
+                    if (targetRecord && targetRecord.synced && webhookUrl) {
+                        try {
+                            await fetch(webhookUrl, {
+                                method: 'POST',
+                                mode: 'no-cors',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({
+                                    action: 'eliminar_turno',
+                                    id: targetRecord.id,
+                                    trabajador: targetRecord.trabajador
+                                })
+                            });
+                        } catch (e) {
+                            console.error('Error eliminando fila en Google Sheets:', e);
+                        }
+                    }
+                }
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // UTILIDADES DE FORMATO Y NOTIFICACIONES
+        // =====================================================================
+        function formatDateYYYYMMDD(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDurationHMS(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return [hours, minutes, seconds].map(v => String(v).padStart(2, '0')).join(':');
+        }
+
+        function formatDurationHM(ms) {
+            const totalMinutes = Math.floor(ms / 60000);
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+                warning: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+                info: 'bg-slate-900/95 border-slate-700 text-slate-200'
+            };
+
+            const icons = {
+                success: 'ph-check-circle text-emerald-400',
+                error: 'ph-warning-circle text-rose-400',
+                warning: 'ph-warning text-amber-400',
+                info: 'ph-info text-sky-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-all duration-300 transform translate-y-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="ph-bold ${icons[type] || icons.info} text-lg shrink-0"></i>
+                <span class="flex-1 leading-snug">${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+    </script>
+    <script>
+        // Botón día / noche (guarda la preferencia en este navegador)
+        function updateThemeButton() {
+            var isDay = document.documentElement.classList.contains('day');
+            var icon = document.getElementById('theme-icon');
+            var label = document.getElementById('theme-label');
+            if (icon) icon.className = 'ph-bold ' + (isDay ? 'ph-moon' : 'ph-sun') + ' text-base';
+            if (label) label.textContent = isDay ? 'Noche' : 'Día';
+        }
+        function toggleTheme() {
+            var isDay = document.documentElement.classList.toggle('day');
+            try { localStorage.setItem('horas-extras-tema', isDay ? 'day' : 'night'); } catch (e) {}
+            updateThemeButton();
+        }
+        updateThemeButton();
+    </script>
+</body>
+</html>
