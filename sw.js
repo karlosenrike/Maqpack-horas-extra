@@ -1,6 +1,5 @@
-const CACHE_NAME = 'maqpack-horas-extras-v2';
+const CACHE_NAME = 'maqpack-horas-extras-v3';
 
-// Solo recursos estáticos locales (nunca la API de Google Apps Script)
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,7 +7,6 @@ const STATIC_ASSETS = [
   './icon-192.png'
 ];
 
-// 1. Instalación: guarda los archivos base y toma el control sin esperar
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -16,7 +14,6 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 2. Activación: borra automáticamente cualquier caché de versiones anteriores
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -29,15 +26,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. Interceptación de peticiones
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Ignorar métodos que no sean GET (ej. POST hacia Google Sheets)
   if (req.method !== 'GET') return;
 
-  // NUNCA cachear respuestas de Google Apps Script ni de Google APIs
   if (
     url.hostname.includes('script.google.com') ||
     url.hostname.includes('script.googleusercontent.com')
@@ -46,7 +40,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para la navegación / HTML principal: NETWORK FIRST (siempre intenta bajar lo último)
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
@@ -60,8 +53,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para íconos, manifest o CDNs externos: STALE-WHILE-REVALIDATE
-  // Responde rápido desde caché y actualiza en segundo plano para la próxima vez
   event.respondWith(
     caches.match(req).then((cachedRes) => {
       const fetchPromise = fetch(req)
