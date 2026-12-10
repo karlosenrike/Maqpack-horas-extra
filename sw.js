@@ -1,6 +1,6 @@
 // Service worker - Control de Horas Extras (Maqpack)
 // Si cambias index.html, sube el número de versión para que los celulares actualicen.
-const CACHE_VERSION = 'horas-extras-v1';
+const CACHE_VERSION = 'horas-extras-v2';
 const SHELL = [
   './',
   './index.html',
