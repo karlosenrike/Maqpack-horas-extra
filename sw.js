@@ -1,72 +1,80 @@
-// Service worker - Control de Horas Extras (Maqpack)
-// Si cambias index.html, sube el número de versión para que los celulares actualicen.
-const CACHE_VERSION = 'horas-extras-v2';
-const SHELL = [
+const CACHE_NAME = 'maqpack-horas-extras-v2';
+
+// Solo recursos estáticos locales (nunca la API de Google Apps Script)
+const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-192.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './icon-192.png'
 ];
-// Librerías externas que la app necesita para verse bien (se guardan al usarlas por 1ª vez)
-const CDN_HOSTS = ['cdn.tailwindcss.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
+// 1. Instalación: guarda los archivos base y toma el control sin esperar
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
 });
 
+// 2. Activación: borra automáticamente cualquier caché de versiones anteriores
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((oldKey) => caches.delete(oldKey))
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
+// 3. Interceptación de peticiones
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return; // los envíos (POST) a Google Sheets pasan directo
-
   const url = new URL(req.url);
 
-  // Google Sheets / Apps Script: SIEMPRE directo a internet, nunca desde caché
-  if (url.hostname.endsWith('google.com') && url.hostname.startsWith('script') ||
-      url.hostname.endsWith('googleusercontent.com')) return;
+  // Ignorar métodos que no sean GET (ej. POST hacia Google Sheets)
+  if (req.method !== 'GET') return;
 
-  // Páginas: primero red, si no hay internet usa la copia guardada
-  if (req.mode === 'navigate') {
+  // NUNCA cachear respuestas de Google Apps Script ni de Google APIs
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
+  ) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  // Para la navegación / HTML principal: NETWORK FIRST (siempre intenta bajar lo último)
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
-          return res;
+      fetch(req, { cache: 'no-cache' })
+        .then((networkRes) => {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          return networkRes;
         })
-        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+        .catch(() => caches.match(req))
     );
     return;
   }
 
-  // Archivos propios y librerías externas: usa caché y se actualiza en segundo plano
-  if (url.origin === self.location.origin || CDN_HOSTS.includes(url.hostname)) {
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        const network = fetch(req)
-          .then((res) => {
-            if (res && (res.ok || res.type === 'opaque')) {
-              const copy = res.clone();
-              caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || network;
-      })
-    );
-  }
+  // Para íconos, manifest o CDNs externos: STALE-WHILE-REVALIDATE
+  // Responde rápido desde caché y actualiza en segundo plano para la próxima vez
+  event.respondWith(
+    caches.match(req).then((cachedRes) => {
+      const fetchPromise = fetch(req)
+        .then((networkRes) => {
+          if (networkRes && networkRes.status === 200) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return networkRes;
+        })
+        .catch(() => cachedRes);
+
+      return cachedRes || fetchPromise;
+    })
+  );
 });
